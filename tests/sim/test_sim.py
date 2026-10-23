@@ -34,7 +34,11 @@ EXPECTED_MODULES = {
 
 # Known failures, keyed by (spec, tier or "build"). strict: a fix makes the test
 # XPASS and fail, so the entry gets removed together with the fix.
-XFAIL = {}
+XFAIL = {
+    ("not_full_froms", "build"): (
+        "feature not yet supported by interconnect tool"
+    ),
+}
 
 
 def _xfail(request, spec: Path, key: str):

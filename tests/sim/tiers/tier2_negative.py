@@ -10,7 +10,7 @@ target.
 import random
 
 import cocotb
-from cocotbext.axi import AxiResp
+from cocotbext.axi import AxiResp, AxiLockType
 from harness.env import IcEnv
 
 MAX_BURST_BEATS = 16
@@ -97,6 +97,182 @@ async def unmapped_access(dut):
                     burst = burst_in(start, end, port.data_width // 8, beats, position)
                     for write in (True, False):
                         await check_unmapped(env, port, *burst, write)
+
+    env.finish()
+
+@cocotb.test()
+async def edge(dut):
+    env = IcEnv(dut)
+    await env.start()
+
+    for port in env.model.managers:
+        for window in env.model.testable_windows(port.name):
+            manager = env.managers[port.name]
+            base = window.base
+            size = window.size
+            skip = False
+
+            for otherwindow in env.model.testable_windows(port.name):
+                if base + size == otherwindow.base:
+                    skip = True
+                    break
+
+            if skip:
+                continue
+
+            for address, resp in [(base + size - 1, AxiResp.OKAY), (base + size, AxiResp.DECERR)]:
+                env.prime(address, 1)
+                for kind in ["write", "read"]:
+                    if kind == "write":
+                        rsp = await env.op(
+                            manager.write(
+                                address,
+                                random.randbytes(1),
+                                awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                                size=1
+                            )
+                        )
+                    else:
+                        rsp = await env.op(
+                            manager.read(
+                                address,
+                                1,
+                                arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                                size=1
+                            )
+                        )
+
+                    assert rsp.resp == resp, (
+                        f"{port.name} {kind} of 1 byte at {address:#x}: "
+                        f"{rsp.resp!r}"
+                    )
+
+    env.finish()
+
+@cocotb.test(skip=True)
+async def straddle(dut):
+    env = IcEnv(dut)
+    await env.start()
+
+    for port in env.model.managers:
+        for window in env.model.testable_windows(port.name):
+            manager = env.managers[port.name]
+            base = window.base
+            size = window.size
+
+            if (base + size) % PAGE == 0:
+                continue
+
+            skip = False
+            for otherwindow in env.model.testable_windows(port.name):
+                if base + size == otherwindow.base:
+                    skip = True
+                    break
+            if skip:
+                break
+
+            address = base + size - size % PAGE
+            length  = PAGE
+            nbytes = port.data_width // 8
+
+            env.prime(address, PAGE)
+
+            rsp = await env.op(
+                manager.write(
+                    address,
+                    random.randbytes(length),
+                    awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                    size=1
+                )
+            )
+
+            rsp = await env.op(
+                manager.read(
+                    address,
+                    length,
+                    arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                    size=1
+                )
+            )
+
+            #FIXME: check for something here
+
+    env.finish()
+
+@cocotb.test()
+async def not_in_source(dut):
+    env = IcEnv(dut)
+    await env.start()
+
+    for port in env.model.managers:
+        for window in env.model.windows:
+            if port.name in window.sources or window.target in env.model.unsupported:
+                continue
+            manager = env.managers[port.name]
+
+            base = window.base
+
+            env.prime(base, PAGE)
+
+            rsp = await env.op(
+                manager.write(
+                    base,
+                    random.randbytes(1),
+                    awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                    size=1
+                )
+            )
+
+            assert rsp.resp == AxiResp.DECERR
+
+            rsp = await env.op(
+                manager.read(
+                    base,
+                    1,
+                    arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                    size=1
+                )
+            )
+
+            assert rsp.resp == AxiResp.DECERR
+
+    env.finish()
+
+@cocotb.test()
+async def excl(dut):
+    env = IcEnv(dut)
+    await env.start()
+
+    for port in env.model.managers:
+        for window in env.model.testable_windows(port.name):
+            manager = env.managers[port.name]
+            base = window.base
+
+            env.prime(base, PAGE)
+
+            rsp = await env.op(
+                manager.write(
+                    base,
+                    random.randbytes(1),
+                    awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                    size=1,
+                    lock=AxiLockType.EXCLUSIVE
+                )
+            )
+
+            assert AxiResp.OKAY == rsp.resp;
+
+            rsp = await env.op(
+                manager.read(
+                    base,
+                    1,
+                    arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                    size=1,
+                    lock=AxiLockType.EXCLUSIVE
+                )
+            )
+
+            assert AxiResp.OKAY == rsp.resp;
 
     env.finish()
 

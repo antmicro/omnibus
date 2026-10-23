@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Antmicro
+# SPDX-License-Identifier: Apache-2.0
+
+# Two managers, and a window that only one of them may reach (`from:`).
+# `from:` isn't supported yet, so this fails to build and is xfailed in test_sim.py.
+desc_version: 1.0
+name: not_full_froms
+default:
+  data_width: 32
+  clock: clk
+  frequency: 100MHz
+  protocol: axi4
+ports:
+  ina:
+    role: subordinate
+  inb:
+    role: subordinate
+  outa:
+    role: manager
+  outb:
+    role: manager
+address_map:
+  outa:
+    to: outa
+    base: 0x0000_0000
+    size: 0x2000_0000
+  outb:
+    from: inb
+    to: outb
+    base: 0x2000_0000
+    size: 0x0000_1000
