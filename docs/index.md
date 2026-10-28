@@ -8,6 +8,7 @@ installation
 userguide
 examples
 specification
+knownlimitations
 toolorganization
 simulationtests
 plannedextensions

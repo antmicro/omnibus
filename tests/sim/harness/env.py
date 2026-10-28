@@ -53,7 +53,7 @@ def tag(mem_index: int, address: int) -> int:
 
 
 class IcEnv:
-    def __init__(self, dut):
+    def __init__(self, dut, ignore_runtime_checks=False):
         self.dut = dut
         self.model = refmodel.load(Path(os.environ["TOPWRAP_SIM_SPEC"]))
         self.clocks = {}
@@ -78,7 +78,8 @@ class IcEnv:
             clk, rst = self._clock_reset(port)
             bus = AxiBus.from_prefix(dut, port.name)
             self.managers[port.name] = AxiMaster(
-                bus, clk, rst, reset_active_level=False
+                bus, clk, rst, reset_active_level=False,
+                ignore_runtime_checks=ignore_runtime_checks
             )
             self.checkers.append(AxiChecker(dut, port.name, clk, rst))
         for port in self.model.memories:
@@ -94,15 +95,15 @@ class IcEnv:
                 self.checkers.append(AhbChecker(dut, port.name, clk, rst))
             elif port.protocol == "apb3":
                 bus = ApbBus.from_prefix(dut, port.name)
-                mem = ApbRam(bus, clk, rst, reset_active_level=False, size=mem_size)
+                mem = ApbRam(bus, clk, rst, reset_active_level=False, size=mem_size, ignore_runtime_checks=ignore_runtime_checks)
                 self.checkers.append(ApbChecker(dut, port.name, clk, rst))
             elif port.protocol == "axi4lite":
                 bus = AxiLiteBus.from_prefix(dut, port.name)
-                mem = AxiLiteRam(bus, clk, rst, reset_active_level=False, size=mem_size)
+                mem = AxiLiteRam(bus, clk, rst, reset_active_level=False, size=mem_size, ignore_runtime_checks=ignore_runtime_checks)
                 self.checkers.append(AxiChecker(dut, port.name, clk, rst))
             else:
                 bus = AxiBus.from_prefix(dut, port.name)
-                mem = AxiRam(bus, clk, rst, reset_active_level=False, size=mem_size)
+                mem = AxiRam(bus, clk, rst, reset_active_level=False, size=mem_size, ignore_runtime_checks=ignore_runtime_checks)
                 self.checkers.append(AxiChecker(dut, port.name, clk, rst))
             self.memories[port.name] = mem
         self.mem_index = {name: i for i, name in enumerate(sorted(self.memories))}

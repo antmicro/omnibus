@@ -2,20 +2,28 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """
-Tier 2: accesses the interconnect has to refuse. Here, to addresses no window covers:
-the interconnect answers them itself, so the response is exact and nothing may reach a
-target.
+Tier 2: accesses the interconnect has to refuse or survive. Accesses to addresses no
+window covers are answered by the interconnect itself, so the response is exact and
+nothing may reach a target. Window edges, exclusive accesses and malformed bursts
+(FIXED/WRAP longer than 16 beats, malformed WRAP, INCR across a 4 KiB page) are checked
+for the right response, and legal traffic has to work afterwards.
 """
-
 import random
 
 import cocotb
-from cocotbext.axi import AxiResp, AxiLockType
+from cocotbext.axi import AxiResp, AxiLockType, AxiBurstType, AxiProt
+from cocotb.triggers import with_timeout, Event, SimTimeoutError
+from cocotbext.axi.axi_master import AxiWriteRespCmd
 from harness.env import IcEnv
 
 MAX_BURST_BEATS = 16
 PAGE = 4096
 TRANSACTIONS = 20  # per manager and direction, in mixed_legal_and_unmapped
+
+
+def random_id(env, port, channel: str) -> int:
+    """A random ID for `channel` ("aw" or "ar") of manager `port`."""
+    return random.randrange(2 ** len(getattr(env.dut, f"{port.name}_{channel}id")))
 
 
 def burst_in(lo: int, hi: int, nbytes: int, beats: int, position: str = "random"):
@@ -53,7 +61,7 @@ async def check_unmapped(env, port, address: int, beats: int, size: int, write: 
             manager.write(
                 address,
                 random.randbytes(length),
-                awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                awid=random_id(env, port, "aw"),
                 size=log2_size,
             )
         )
@@ -62,7 +70,7 @@ async def check_unmapped(env, port, address: int, beats: int, size: int, write: 
             manager.read(
                 address,
                 length,
-                arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                arid=random_id(env, port, "ar"),
                 size=log2_size,
             )
         )
@@ -102,108 +110,69 @@ async def unmapped_access(dut):
 
 @cocotb.test()
 async def edge(dut):
+    """
+    The last byte of every window and the first byte after it get the response the
+    address map gives: OKAY at the window that covers the address, where a write lands
+    in that window's target and reads back, and DECERR where no window covers it. Where
+    two windows touch, the byte after one is the first byte of the next.
+    """
     env = IcEnv(dut)
     await env.start()
 
     for port in env.model.managers:
+        manager = env.managers[port.name]
         for window in env.model.testable_windows(port.name):
-            manager = env.managers[port.name]
-            base = window.base
-            size = window.size
-            skip = False
+            for address in (window.end - 1, window.end):
+                hit = env.model.decode(port.name, address)
+                if hit is None:
+                    for write in (True, False):
+                        await check_unmapped(env, port, address, 1, 1, write)
+                    continue
+                if hit.target in env.model.unsupported:
+                    continue
 
-            for otherwindow in env.model.testable_windows(port.name):
-                if base + size == otherwindow.base:
-                    skip = True
-                    break
-
-            if skip:
-                continue
-
-            for address, resp in [(base + size - 1, AxiResp.OKAY), (base + size, AxiResp.DECERR)]:
                 env.prime(address, 1)
-                for kind in ["write", "read"]:
-                    if kind == "write":
-                        rsp = await env.op(
-                            manager.write(
-                                address,
-                                random.randbytes(1),
-                                awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
-                                size=1
-                            )
-                        )
-                    else:
-                        rsp = await env.op(
-                            manager.read(
-                                address,
-                                1,
-                                arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
-                                size=1
-                            )
-                        )
-
-                    assert rsp.resp == resp, (
-                        f"{port.name} {kind} of 1 byte at {address:#x}: "
-                        f"{rsp.resp!r}"
-                    )
+                data = random.randbytes(1)
+                wr = await env.op(
+                    manager.write(address, data, awid=random_id(env, port, "aw"), size=0)
+                )
+                assert wr.resp == AxiResp.OKAY, (
+                    f"{port.name} write at {address:#x}: {wr.resp!r}"
+                )
+                env.check_write(hit.target, address, data, address, 1)
+                rd = await env.op(
+                    manager.read(address, 1, arid=random_id(env, port, "ar"), size=0)
+                )
+                assert rd.resp == AxiResp.OKAY and rd.data == data, (
+                    f"{port.name} read {rd.data.hex()} at {address:#x} ({rd.resp!r}), "
+                    f"wrote {data.hex()}"
+                )
 
     env.finish()
 
 @cocotb.test(skip=True)
 async def straddle(dut):
-    env = IcEnv(dut)
-    await env.start()
+    """
+    Tests whether INCR address starting inside address range but going outside is blocked
 
-    for port in env.model.managers:
-        for window in env.model.testable_windows(port.name):
-            manager = env.managers[port.name]
-            base = window.base
-            size = window.size
-
-            if (base + size) % PAGE == 0:
-                continue
-
-            skip = False
-            for otherwindow in env.model.testable_windows(port.name):
-                if base + size == otherwindow.base:
-                    skip = True
-                    break
-            if skip:
-                break
-
-            address = base + size - size % PAGE
-            length  = PAGE
-            nbytes = port.data_width // 8
-
-            env.prime(address, PAGE)
-
-            rsp = await env.op(
-                manager.write(
-                    address,
-                    random.randbytes(length),
-                    awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
-                    size=1
-                )
-            )
-
-            rsp = await env.op(
-                manager.read(
-                    address,
-                    length,
-                    arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
-                    size=1
-                )
-            )
-
-            #FIXME: check for something here
-
-    env.finish()
+    NOTE: does not work due to pulp crossbar routing behavior
+          the routing happens based on initial address rather than per W-beat 
+          so if the address map does not cover full page, it is possible to access stuff outside of it 
+    """
+    #TODO: add check once the behavior of crossbar is fixed
 
 @cocotb.test()
 async def not_in_source(dut):
+    """
+    Ensures that routing is blocked from ports not listed in address maps
+
+    NOTE: does not work due to pulp crossbar generation script
+          which requires same source list for all crossbars
+    """
     env = IcEnv(dut)
     await env.start()
 
+    #NOTE: this test currently always passes because FROM not covering all ports is invalid
     for port in env.model.managers:
         for window in env.model.windows:
             if port.name in window.sources or window.target in env.model.unsupported:
@@ -218,7 +187,7 @@ async def not_in_source(dut):
                 manager.write(
                     base,
                     random.randbytes(1),
-                    awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                    awid=random_id(env, port, "aw"),
                     size=1
                 )
             )
@@ -229,7 +198,7 @@ async def not_in_source(dut):
                 manager.read(
                     base,
                     1,
-                    arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                    arid=random_id(env, port, "ar"),
                     size=1
                 )
             )
@@ -240,6 +209,12 @@ async def not_in_source(dut):
 
 @cocotb.test()
 async def excl(dut):
+    """
+    Atomic operations are unsupported
+    so this test checks whether perations properly return OKAY instead of EXOKAY
+
+    See AMBA AXI specification, A7.3.2
+    """
     env = IcEnv(dut)
     await env.start()
 
@@ -254,28 +229,27 @@ async def excl(dut):
                 manager.write(
                     base,
                     random.randbytes(1),
-                    awid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_awid"))),
+                    awid=random_id(env, port, "aw"),
                     size=1,
                     lock=AxiLockType.EXCLUSIVE
                 )
             )
 
-            assert AxiResp.OKAY == rsp.resp;
+            assert AxiResp.OKAY == rsp.resp
 
             rsp = await env.op(
                 manager.read(
                     base,
                     1,
-                    arid=random.randrange(2 ** len(getattr(env.dut, f"{port.name}_arid"))),
+                    arid=random_id(env, port, "ar"),
                     size=1,
                     lock=AxiLockType.EXCLUSIVE
                 )
             )
 
-            assert AxiResp.OKAY == rsp.resp;
+            assert AxiResp.OKAY == rsp.resp
 
     env.finish()
-
 
 @cocotb.test()
 async def mixed_legal_and_unmapped(dut):
@@ -351,5 +325,220 @@ async def mixed_legal_and_unmapped(dut):
             tasks.append(cocotb.start_soon(traffic(port, write, legal, unmapped)))
     for task in tasks:
         await task
+
+    env.finish()
+
+@cocotb.test()
+async def length_too_high(dut):
+    """
+    Checks whether providing too big length (>16) for FIXED and WRAP do not break the interconnect
+
+    See AMBA AXI Specification A4.1.2
+    """
+    env = IcEnv(dut, ignore_runtime_checks=True)
+    await env.start()
+
+    for port in env.model.managers:
+        manager = env.managers[port.name]
+        for window in env.model.testable_windows(port.name):
+            if window.size < 32:
+                continue
+            base = window.base
+
+            for burst_type, name in [(AxiBurstType.FIXED, "fixed"), (AxiBurstType.WRAP, "wrap")]:
+                length = 32
+                size = 0
+                try:
+                    rsp = await with_timeout(manager.write(
+                        base,
+                        random.randbytes(length),
+                        awid=random_id(env, port, "aw"),
+                        size=size,
+                        burst=burst_type
+                    ), 2, "us")
+                except SimTimeoutError:
+                    raise AssertionError(f"burst type {name} hung at write")
+
+                try:
+                    rsp = await with_timeout(manager.read(
+                        base,
+                        length,
+                        arid=random_id(env, port, "ar"),
+                        size=size,
+                        burst=burst_type
+                    ), 2, "us")
+                except SimTimeoutError:
+                    raise AssertionError(f"burst type {name} hung at read")
+
+                #see whether valid accesses still work
+                rsp = await manager.write(
+                    base,
+                    random.randbytes(length),
+                    awid=random_id(env, port, "aw"),
+                    size=1)
+                assert rsp.resp == AxiResp.OKAY
+
+                rsp = await manager.read(
+                    base,
+                    length,
+                    arid=random_id(env, port, "ar"),
+                    size=1)
+                assert rsp.resp == AxiResp.OKAY
+
+    env.finish()
+
+@cocotb.test()
+async def wrap_malformed(dut):
+    """
+    Checks whether providing malformed WRAP does not break the interconnect
+    - address unaligned to size 
+    - length not one of [2, 4, 8, 16]
+
+    See AMBA AXI Specification A4.1.4
+    """
+    env = IcEnv(dut, ignore_runtime_checks=True)
+    await env.start()
+
+    for port in env.model.managers:
+        manager = env.managers[port.name]
+        for window in env.model.testable_windows(port.name):
+            base = window.base
+            if base % PAGE != 0 or window.size < 32:
+                continue
+
+            size = 2
+            for offset, length in [(1, 16), (0, 12)]:
+                try:
+                    rsp = await with_timeout(manager.write(
+                        base + offset,
+                        random.randbytes(length),
+                        awid=random_id(env, port, "aw"),
+                        size=size,
+                        burst=AxiBurstType.WRAP
+                    ), 1, "us")
+
+                    rsp = await with_timeout(manager.read(
+                        base + offset,
+                        length,
+                        arid=random_id(env, port, "ar"),
+                        size=size,
+                        burst=AxiBurstType.WRAP
+                    ), 1, "us")
+                except SimTimeoutError:
+                    raise AssertionError(f"WRAP burst with offset={offset} length={length} timeout")
+
+                rsp = await manager.write(
+                    base+offset,
+                    random.randbytes(length),
+                    awid=random_id(env, port, "aw"),
+                    size=size)
+                assert rsp.resp == AxiResp.OKAY
+
+                rsp = await manager.read(
+                    base+offset,
+                    length,
+                    arid=random_id(env, port, "ar"),
+                    size=size)
+                assert rsp.resp == AxiResp.OKAY
+
+    env.finish()
+
+async def aw_send(manager, address, length, size, awid):
+    write_if = manager.write_if
+
+    aw = write_if.aw_channel._transaction_obj()
+    aw.awid     = awid
+    aw.awaddr   = address
+    aw.awlen    = length - 1
+    aw.awsize   = size
+    aw.awburst  = AxiBurstType.INCR
+    aw.awlock   = AxiLockType.NORMAL
+    aw.awcache  = 0b0011
+    aw.awprot   = AxiProt.NONSECURE
+    aw.awqos    = 0
+    aw.awregion = 0
+    aw.awuser   = 0
+
+    write_if.active_id[awid] += 1
+    await write_if.aw_channel.send(aw)
+
+    done = Event()
+    write_if.in_flight_operations += 1
+    write_if.tag_context_manager.start_cmd(
+        awid, AxiWriteRespCmd(address, length, size, length, AxiProt.NONSECURE, [1], done))
+    return done
+
+
+async def w_send(manager, data, strb, wlast):
+    write_if = manager.write_if
+
+    w = write_if.w_channel._transaction_obj()
+    w.wdata = data
+    w.wstrb = strb
+    w.wlast = wlast
+    w.wuser = 0
+
+    await write_if.w_channel.send(w)
+
+
+@cocotb.test()
+async def incr_boundary(dut):
+    """
+    Checks whether INCR over the page boundary does not break the interconnect
+
+    See AMBA AXI Specification A4.1.2
+    """
+    env = IcEnv(dut, ignore_runtime_checks=True)
+    await env.start()
+
+    for port in env.model.managers:
+        manager = env.managers[port.name]
+        for window in env.model.testable_windows(port.name):
+            addr = (window.base // PAGE + 1) * PAGE - 4
+            length = 8
+
+            if addr + length > window.end:
+                continue
+
+            awid = random_id(env, port, "aw")
+            arid = random_id(env, port, "ar")
+
+            #raw drivers used because manager.write() splits accesses by boundary
+
+            done = await with_timeout(aw_send(
+                manager,
+                addr,
+                length,
+                0,
+                awid), 1, "us")
+
+            nbytes = port.data_width // 8
+            for ii in range(length):
+                lane = (addr + ii) % nbytes
+                await with_timeout(w_send(manager,
+                    ii << (8 * lane),
+                    1 << lane,
+                    int(ii == length - 1)
+                ), 1, "us")
+
+            await with_timeout(done.wait(), 2, "us")
+
+            rsp = await manager.read(
+                addr + 3,
+                1,
+                arid,
+                size=0)
+
+            assert rsp.resp == AxiResp.OKAY
+            assert int.from_bytes(rsp.data) == 3
+
+            rsp = await manager.read(
+                addr + 4,
+                1,
+                arid,
+                size=0)
+
+            assert rsp.resp == AxiResp.OKAY
+            assert int.from_bytes(rsp.data) == 4
 
     env.finish()
