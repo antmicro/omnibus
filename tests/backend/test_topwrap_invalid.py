@@ -23,12 +23,12 @@ class TestTopwrapBackendIncorrect():
         self._test(
             "component_unsupported_protocol",
             err=[
-                "ERROR: component 'main' generated with port 'main_pin' of protocol 'apb3', currently protocol must be of type 'axi4'"
+                "ERROR: component 'main' generated with port 'main_pin' of protocol 'apb3', supported protocols are: 'axi4'"
             ],
         )
         self._test(
             "component_unsupported_protocol2",
             err=[
-                "ERROR: protocol converter 'pr_conv_pin_apb3_to_main_pin_axi4' generated with source port protocol 'apb3', currently source protocol must be of type 'axi4'",
+                "ERROR: protocol converter 'pr_conv_pin_apb3_to_main_pin_axi4' generated from protocol 'apb3' to 'axi4', supported conversions are: 'axi4' to 'axi4lite', 'axi4' to 'apb3', 'axi4' to 'ahb3'",
             ],
         )

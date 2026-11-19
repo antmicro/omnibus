@@ -340,6 +340,21 @@ class PulpRegister(MappedComponent):
         params["AxiIdWidth"] = srcattr["id_width"]
 
 
+# component implementations by kind and protocol, by (source, destination) protocol for pr_conv
+REGISTRY = {
+    "crossbar": {"axi4": PulpCrossbar},
+    "dw_conv": {"axi4": PulpDWConv},
+    "cdc": {"axi4": PulpCDC},
+    "iw_conv": {"axi4": IWConv},
+    "register": {"axi4": PulpRegister},
+    "pr_conv": {
+        ("axi4", "axi4lite"): PulpPrAXIAXILite,
+        ("axi4", "apb3"): PulpPrAXIAPB,
+        ("axi4", "ahb3"): PrAXIAHB,
+    },
+}
+
+
 class Backend:
     """
     Topwrap Pulp Platform backend
@@ -381,12 +396,17 @@ class Backend:
 
     def validate(self):
         for name, component in self.components.items():
-            if component.kind == "pr_conv":
-                protocol = self.ports[component.srcports[0]].attributes["protocol"]
+            supported = REGISTRY[component.kind]
 
-                if protocol != "axi4":
+            if component.kind == "pr_conv":
+                conv = (
+                    self.ports[component.srcports[0]].attributes["protocol"],
+                    self.ports[component.dstports[0]].attributes["protocol"],
+                )
+                if conv not in supported:
                     self.errors.append(
-                        f"ERROR: protocol converter '{name}' generated with source port protocol '{protocol}', currently source protocol must be of type 'axi4'"
+                        f"ERROR: protocol converter '{name}' generated from protocol '{conv[0]}' to '{conv[1]}', supported conversions are: "
+                        + ", ".join(f"'{src}' to '{dst}'" for src, dst in supported)
                     )
                     return False
                 continue
@@ -394,9 +414,10 @@ class Backend:
             for portname in component.srcports + component.dstports:
                 protocol = self.ports[portname].attributes["protocol"]
 
-                if protocol != "axi4":
+                if protocol not in supported:
                     self.errors.append(
-                        f"ERROR: component '{name}' generated with port '{portname}' of protocol '{protocol}', currently protocol must be of type 'axi4'"
+                        f"ERROR: component '{name}' generated with port '{portname}' of protocol '{protocol}', supported protocols are: "
+                        + ", ".join(f"'{p}'" for p in supported)
                     )
                     return False
 
@@ -406,70 +427,27 @@ class Backend:
         """
         Map components to their corresponding IP type
 
-        Must be called after all internal processing is done
+        Must be called after all internal processing is done and validate()
         """
 
         # populate defaults
         self.defaults["axi_max_reads"] = self.defaults.get("axi_max_reads", 1)
 
-        registry = {
-            "crossbar": PulpCrossbar,
-            "dw_conv": PulpDWConv,
-            "cdc": PulpCDC,
-            "iw_conv": IWConv,
-            "register": PulpRegister,
-            "pr_conv": {
-                "axiaxilite": PulpPrAXIAXILite,
-                "axiapb": PulpPrAXIAPB,
-                "axiahb": PrAXIAHB,
-            },
-        }
-
         self.real_components = []
 
-        # TODO: in the future when proper mapping is implemented, this should include actual choice
         for name, component in self.components.items():
-            srcattr = self.ports[component.srcports[0]].attributes
-            dstattr = self.ports[component.dstports[0]].attributes
-
+            protocol = self.ports[component.srcports[0]].attributes["protocol"]
             if component.kind == "pr_conv":
-                srcattr = srcattr["protocol"]
-                dstattr = dstattr["protocol"]
-
-                if srcattr != "axi4":
-                    self.errors.append(
-                        f"ERROR: invalid protocol source, found '{srcattr}' but the only valid one is 'axi4'"
-                    )
-                    return
-
-                if dstattr == "ahb3":
-                    self.real_components.append(
-                        registry["pr_conv"]["axiahb"](
-                            name, self.globals, self.defaults, component.address_map
-                        )
-                    )
-                elif dstattr == "apb3":
-                    self.real_components.append(
-                        registry["pr_conv"]["axiapb"](
-                            name, self.globals, self.defaults, component.address_map
-                        )
-                    )
-                elif dstattr == "axi4lite":
-                    self.real_components.append(
-                        registry["pr_conv"]["axiaxilite"](
-                            name, self.globals, self.defaults, component.address_map
-                        )
-                    )
-                else:
-                    self.errors.append(
-                        f"ERROR: invalid protocol destination, found '{dstattr}' but the only valid ones are 'ahb3', 'apb3', 'axi4_lite'"
-                    )
-            else:
-                self.real_components.append(
-                    registry[component.kind](
-                        name, self.globals, self.defaults, component.address_map
-                    )
+                protocol = (
+                    protocol,
+                    self.ports[component.dstports[0]].attributes["protocol"],
                 )
+
+            self.real_components.append(
+                REGISTRY[component.kind][protocol](
+                    name, self.globals, self.defaults, component.address_map
+                )
+            )
 
             for portname in component.srcports + component.dstports:
                 port = self.ports[portname]
