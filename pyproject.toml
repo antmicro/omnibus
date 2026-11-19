@@ -13,6 +13,7 @@ dependencies=[
     "pyyaml",
     "graphviz",
     "jsonschema>=4.18",
+    "omnibus-gen @ git+https://github.com/antmicro/omnibus-gen",
     "topwrap @ git+https://github.com/antmicro/topwrap@dd557188d733a36e5f782ab682d200509cdb286d"]
 
 [project.optional-dependencies]

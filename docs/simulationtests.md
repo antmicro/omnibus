@@ -123,11 +123,10 @@ tests/sim/.build/<spec>-<hash>[-waves]/
 |-- generate.log                   commands of steps 2-4 and their output
 |-- topwrap.yaml                   step 2: Topwrap config, repositories `repo` and `interfaces`
 |-- out/                           step 2, omnibus:
-|   |-- src/*.sv, *.vh             RTL: crossbars (from axi_intercon_gen),
+|   |-- src/*.sv                   RTL: crossbars (from omnibus-gen),
 |   |                              converter and register slice wrappers
 |   |-- <name>.yml                 Topwrap design of the interconnect
 |   |-- <name>.f                   filelist of the RTL in src/ to compile
-|   |-- *.core                     FuseSoC cores written by axi_intercon_gen
 |   |-- modules/                   the `repo` repository:
 |   |   `-- cores/<m>/module.yaml  step 3: inferred IP core descriptions
 |   `-- interfaces/interfaces/     the `interfaces` repository, step 2:

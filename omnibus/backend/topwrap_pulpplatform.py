@@ -3,13 +3,13 @@
 
 import os
 import shutil
-import sys
-import tempfile
 from importlib import resources
 
 import ruamel.yaml
+from omnibus_gen import generate_crossbar
 
 from ..types import MappedComponent
+from ..version import omnibus_version
 
 filelist = []
 
@@ -32,70 +32,42 @@ class PulpCrossbar(MappedComponent):
         self.core = f"axi_crossbar_{self.name}"
 
     def generate_verilog(self, outdir, exists, errors, warns):
-        # the slave/master used in script generation describes connected device role, rather than crossbar port role
-        # therefore swap them internally
-        plugin_path = resources.files("omnibus")
-        sys.path.append(os.path.join(plugin_path, "third_party", "axi", "scripts"))
-        import axi_intercon_gen
+        managers = {}
+        for portname in sorted(self.dstports):
+            ranges = [
+                (entry.base, entry.size)
+                for entry in self.address_map
+                if entry.dest == portname
+            ]
 
-        slaves = {}
-        masters = {}
-
-        for portname, port in self.srcports.items():
-            masters[portname] = {
-                "id_width": port.attributes["id_width"],
-                "slaves": list(self.dstports.keys()),
-            }
-
-        for portname in self.dstports:
-            offsets = []
-            sizes = []
-
-            for entry in self.address_map:
-                if entry.dest == portname:
-                    offsets.append(entry.base)
-                    sizes.append(entry.size)
-
-            if len(sizes) == 0:
+            if len(ranges) == 0:
                 warns.append(
                     f"WARNING: lack of addresses in crossbars {self.name} leading to port {portname}"
                 )
-            for size in sizes:
+            for _, size in ranges:
                 if size == 0:
                     warns.append(
                         f"WARNING: address range of size 0 in crossbar {self.name} leading to port {portname}"
                     )
 
-            slaves[portname] = {"offsets": offsets, "sizes": sizes}
+            managers[portname] = ranges
 
-        with tempfile.NamedTemporaryFile("w") as file:
-            srcattr = next(iter(self.srcports.values())).attributes
-            config = {
-                "parameters": {
-                    "output_file": os.path.join("src", f"{self.core}.sv"),
-                    "slaves": slaves,
-                    "masters": masters,
-                    "addr_width": self.glbattr["addr_width"],
-                    "data_width": srcattr["data_width"],
-                    "atop": 0,
-                },
-                "vlnv": f"vendor:library:{self.core}:1.0",
-            }
+        srcattr = next(iter(self.srcports.values())).attributes
+        filename = os.path.join("src", f"{self.core}.sv")
+        with open(os.path.join(outdir, filename), "w") as file:
+            file.write(
+                generate_crossbar(
+                    self.core,
+                    sorted(self.srcports),
+                    managers,
+                    self.glbattr["addr_width"],
+                    srcattr["data_width"],
+                    srcattr["id_width"],
+                    omnibus_version(),
+                )
+            )
 
-            yaml = ruamel.yaml.YAML(typ="safe")
-            yaml.default_flow_style = False
-            yaml.dump(config, file)
-            file.flush()
-
-            prevdir = os.getcwd()
-            os.chdir(outdir)
-            save_stdout = sys.stdout
-            with open(os.devnull, "w") as sys.stdout:
-                axi_intercon_gen.AxiIntercon(self.core, file.name).write()
-            sys.stdout = save_stdout
-            os.chdir(prevdir)
-
-        filelist.append(str(os.path.join("src", f"{self.core}.sv")))
+        filelist.append(filename)
 
     def generate_hierarchy(self, ports, params):
         set_clock_and_reset(
