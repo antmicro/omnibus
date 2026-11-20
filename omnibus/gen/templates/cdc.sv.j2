@@ -1,0 +1,40 @@
+{#
+  Copyright (c) 2026 Antmicro
+  SPDX-License-Identifier: Apache-2.0
+
+  Clock domain crossing (axi_cdc)
+#}
+{% import "macros.sv.j2" as m %}
+{{ m.header(version) -}}
+module {{ name }} #(
+{{ m.parameters(parameters) -}}
+) (
+    input  logic src_clk_i,
+    input  logic src_rst_ni,
+    input  logic dst_clk_i,
+    input  logic dst_rst_ni,
+{{ m.ports("src", src_signals, true) -}}
+{{ m.ports("dst", dst_signals, false, last=true) -}}
+);
+
+{{ m.typedefs(protocol, "axi", "AxiAddrWidth", "AxiDataWidth", "AxiIdWidth") -}}
+
+  axi_req_t  src_req, dst_req;
+  axi_resp_t src_resp, dst_resp;
+
+  axi_cdc #(
+{{ m.chan_types("axi") -}}
+  ) i_axi_cdc (
+    .src_clk_i  (src_clk_i),
+    .src_rst_ni (src_rst_ni),
+    .src_req_i  (src_req),
+    .src_resp_o (src_resp),
+    .dst_clk_i  (dst_clk_i),
+    .dst_rst_ni (dst_rst_ni),
+    .dst_req_o  (dst_req),
+    .dst_resp_i (dst_resp)
+  );
+
+{{ m.assigns("src", "src_req", "src_resp", src_signals, true) -}}
+{{ m.assigns("dst", "dst_req", "dst_resp", dst_signals, false) -}}
+endmodule

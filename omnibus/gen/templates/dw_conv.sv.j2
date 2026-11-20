@@ -1,0 +1,52 @@
+{#
+  Copyright (c) 2026 Antmicro
+  SPDX-License-Identifier: Apache-2.0
+
+  Data width converter (axi_lite_dw_converter)
+#}
+{% import "macros.sv.j2" as m %}
+{{ m.header(version) -}}
+module {{ name }} #(
+{{ m.parameters(parameters) -}}
+) (
+    input  logic clk_i,
+    input  logic rst_ni,
+{{ m.ports("src", src_signals, true) -}}
+{{ m.ports("dst", dst_signals, false, last=true) -}}
+);
+
+{{ m.typedefs(protocol, "src", "AxiAddrWidth", "AxiSrcPortDataWidth") -}}
+{{ m.typedefs(protocol, "dst", "AxiAddrWidth", "AxiDstPortDataWidth") -}}
+
+  src_req_t  src_req;
+  src_resp_t src_resp;
+  dst_req_t  dst_req;
+  dst_resp_t dst_resp;
+
+  axi_lite_dw_converter #(
+    .AxiAddrWidth        (AxiAddrWidth),
+    .AxiSlvPortDataWidth (AxiSrcPortDataWidth),
+    .AxiMstPortDataWidth (AxiDstPortDataWidth),
+    .axi_lite_aw_t       (src_aw_chan_t),
+    .axi_lite_slv_w_t    (src_w_chan_t),
+    .axi_lite_mst_w_t    (dst_w_chan_t),
+    .axi_lite_b_t        (src_b_chan_t),
+    .axi_lite_ar_t       (src_ar_chan_t),
+    .axi_lite_slv_r_t    (src_r_chan_t),
+    .axi_lite_mst_r_t    (dst_r_chan_t),
+    .axi_lite_slv_req_t  (src_req_t),
+    .axi_lite_slv_res_t  (src_resp_t),
+    .axi_lite_mst_req_t  (dst_req_t),
+    .axi_lite_mst_res_t  (dst_resp_t)
+  ) i_axi_lite_dw_converter (
+    .clk_i     (clk_i),
+    .rst_ni    (rst_ni),
+    .slv_req_i (src_req),
+    .slv_res_o (src_resp),
+    .mst_req_o (dst_req),
+    .mst_res_i (dst_resp)
+  );
+
+{{ m.assigns("src", "src_req", "src_resp", src_signals, true) -}}
+{{ m.assigns("dst", "dst_req", "dst_resp", dst_signals, false) -}}
+endmodule

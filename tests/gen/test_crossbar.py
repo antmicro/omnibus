@@ -31,6 +31,6 @@ CASES = {
 @pytest.mark.parametrize("name", CASES)
 def test_golden(name):
     assert (
-        generate_crossbar(name, *CASES[name], version="test")
+        generate_crossbar(name, "axi4", *CASES[name], version="test")
         == (GOLDEN / f"{name}.sv").read_text()
     )

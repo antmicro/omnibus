@@ -1,0 +1,36 @@
+{#
+  Copyright (c) 2026 Antmicro
+  SPDX-License-Identifier: Apache-2.0
+
+  Spill register on every channel (axi_cut)
+#}
+{% import "macros.sv.j2" as m %}
+{{ m.header(version) -}}
+module {{ name }} #(
+{{ m.parameters(parameters) -}}
+) (
+    input  logic clk_i,
+    input  logic rst_ni,
+{{ m.ports("src", src_signals, true) -}}
+{{ m.ports("dst", dst_signals, false, last=true) -}}
+);
+
+{{ m.typedefs(protocol, "axi", "AxiAddrWidth", "AxiDataWidth", "AxiIdWidth") -}}
+
+  axi_req_t  src_req, dst_req;
+  axi_resp_t src_resp, dst_resp;
+
+  axi_cut #(
+{{ m.chan_types("axi") -}}
+  ) i_axi_cut (
+    .clk_i      (clk_i),
+    .rst_ni     (rst_ni),
+    .slv_req_i  (src_req),
+    .slv_resp_o (src_resp),
+    .mst_req_o  (dst_req),
+    .mst_resp_i (dst_resp)
+  );
+
+{{ m.assigns("src", "src_req", "src_resp", src_signals, true) -}}
+{{ m.assigns("dst", "dst_req", "dst_resp", dst_signals, false) -}}
+endmodule

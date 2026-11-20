@@ -1,0 +1,77 @@
+{#
+  Copyright (c) 2026 Antmicro
+  SPDX-License-Identifier: Apache-2.0
+
+  axi_lite_xbar wrapper with flat ports
+#}
+{% import "macros.sv.j2" as m %}
+{{ m.header(version) -}}
+module {{ name }} (
+    input  logic clk_i,
+    input  logic rst_ni,
+{% for p in subordinates %}
+{{ m.ports(p, signals, true) -}}
+{% endfor %}
+{% for p in managers %}
+{{ m.ports(p, signals, false, last=loop.last) -}}
+{% endfor %}
+);
+
+  localparam axi_pkg::xbar_cfg_t Cfg = '{
+    NoSlvPorts:         {{ subordinates | length }},
+    NoMstPorts:         {{ managers | length }},
+    MaxMstTrans:        10,
+    MaxSlvTrans:        6,
+    FallThrough:        1'b0,
+    LatencyMode:        axi_pkg::CUT_ALL_AX,
+    PipelineStages:     0,
+    AxiIdWidthSlvPorts: 0,
+    AxiIdUsedSlvPorts:  0,
+    UniqueIds:          1'b0,
+    AxiAddrWidth:       {{ addr_width }},
+    AxiDataWidth:       {{ data_width }},
+    NoAddrRules:        {{ rules | length }}
+  };
+
+{{ m.typedefs("axi4lite", "lite", addr_width, data_width) -}}
+
+  typedef struct packed {
+    int unsigned idx;
+    lite_addr_t  start_addr;
+    lite_addr_t  end_addr;
+  } rule_t;
+
+  localparam rule_t [{{ rules | length - 1 }}:0] AddrMap = '{
+{% for idx, base, size in rules %}
+    '{idx: {{ idx }}, start_addr: {{ addr_width }}'h{{ "%x" % base }}, end_addr: {{ addr_width }}'h{{ "%x" % (base + size) }}}{{ "," if not loop.last }}
+{% endfor %}
+  };
+
+  lite_req_t  [{{ subordinates | length - 1 }}:0] masters_req;
+  lite_resp_t [{{ subordinates | length - 1 }}:0] masters_resp;
+  lite_req_t  [{{ managers | length - 1 }}:0] slaves_req;
+  lite_resp_t [{{ managers | length - 1 }}:0] slaves_resp;
+
+  axi_lite_xbar #(
+    .Cfg        (Cfg),
+    .rule_t     (rule_t),
+{{ m.chan_types("lite") -}}
+  ) i_axi_lite_xbar (
+    .clk_i                 (clk_i),
+    .rst_ni                (rst_ni),
+    .slv_ports_req_i       (masters_req),
+    .slv_ports_resp_o      (masters_resp),
+    .mst_ports_req_o       (slaves_req),
+    .mst_ports_resp_i      (slaves_resp),
+    .addr_map_i            (AddrMap),
+    .en_default_mst_port_i ('0),
+    .default_mst_port_i    ('0)
+  );
+
+{% for p in subordinates %}
+{{ m.assigns(p, "masters_req[%d]" % loop.index0, "masters_resp[%d]" % loop.index0, signals, true) -}}
+{% endfor %}
+{% for p in managers %}
+{{ m.assigns(p, "slaves_req[%d]" % loop.index0, "slaves_resp[%d]" % loop.index0, signals, false) -}}
+{% endfor %}
+endmodule
