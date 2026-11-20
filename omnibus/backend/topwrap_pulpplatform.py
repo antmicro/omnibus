@@ -58,6 +58,7 @@ class PulpCrossbar(MappedComponent):
             file.write(
                 generate_crossbar(
                     self.core,
+                    srcattr["protocol"],
                     sorted(self.srcports),
                     managers,
                     self.glbattr["addr_width"],
