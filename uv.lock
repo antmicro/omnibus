@@ -525,15 +525,11 @@ wheels = [
 
 [[package]]
 name = "cocotbext-axi"
-version = "0.1.28"
-source = { registry = "https://pypi.org/simple" }
+version = "0.1.29"
+source = { git = "https://github.com/antmicro/cocotbext-axi?rev=allow-assert-suppress#ca02ad18f020d317a19b9b645682d9e6102f8376" }
 dependencies = [
     { name = "cocotb" },
     { name = "cocotb-bus" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/dc/6cd75a8554dbb07a52a2ce4371e9045bf03b943ae40edfb7428a2413381d/cocotbext_axi-0.1.28.tar.gz", hash = "sha256:5d062185b9bb5476839a1d816821c4533b245f56f7b171b3f39130e26891ae37", size = 58298, upload-time = "2026-03-12T22:22:05.057Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/29/eb/d1c1f727a52ef2b7d0a2e4ff31817add1ccd42155642ba971b49d9ee089c/cocotbext_axi-0.1.28-py3-none-any.whl", hash = "sha256:aff88b528733e4e59359f06b8cc30524cc75bf31ee951ed8a573694b26816eb2", size = 56673, upload-time = "2026-03-12T22:22:03.553Z" },
 ]
 
 [[package]]
@@ -1449,7 +1445,7 @@ test = [
 requires-dist = [
     { name = "cocotb", marker = "extra == 'sim'", specifier = "==2.0.1" },
     { name = "cocotb-ahb", marker = "extra == 'sim'", git = "https://github.com/antmicro/cocotb-ahb?rev=b9fb4abffd2531ec07be8edd30a08db18697b47e" },
-    { name = "cocotbext-axi", marker = "extra == 'sim'", specifier = "==0.1.28" },
+    { name = "cocotbext-axi", marker = "extra == 'sim'", git = "https://github.com/antmicro/cocotbext-axi?rev=allow-assert-suppress" },
     { name = "graphviz" },
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pytest", marker = "extra == 'sim'" },
