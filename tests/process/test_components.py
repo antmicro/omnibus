@@ -28,3 +28,7 @@ class TestComponents(TestCorrect):
 
     def test_idwidth(self):
         self._test("idwidth_butterflyish", "tests/spec/idwidth_butterflyish.yml")
+
+    # no ID width converters on AXI4-Lite connections, which have no IDs
+    def test_mixed_protocols(self):
+        self._test("mixed_protocols", "tests/spec/mixed_protocols.yml")

@@ -5,6 +5,8 @@ import os
 import subprocess
 import sys
 
+import yaml
+
 from omnibus import InterconnectBuilder
 
 from tests.filediff import filediff
@@ -102,6 +104,53 @@ class TestTopwrapBackend:
             "FallThrough:        1'b1,",
         ):
             assert line in far
+
+    def test_lite(self, tmp_path, monkeypatch):
+        (tmp_path / "src").mkdir()
+        ic = InterconnectBuilder(frontend="yaml", backend="topwrap_pulpplatform")
+        ic.read_yaml(os.path.abspath("tests/sim/specs/lite_xbar.yml"))
+        ic.process()
+        monkeypatch.chdir(tmp_path)
+        ic.generate(str(tmp_path))
+        assert len(ic.errors) == 0
+
+        src = tmp_path / "src"
+        assert "axi_lite_xbar" in (src / "axi_crossbar_main.sv").read_text()
+        for name in [
+            "axi4lite_cdc",
+            "axi4lite_dw_conv",
+            "axi4lite_register",
+            "axi4lite_to_apb3",
+            "axi4lite_to_axi4",
+        ]:
+            assert f"module {name} " in (src / f"{name}.sv").read_text()
+        assert os.path.isfile(tmp_path / "interfaces" / "interfaces" / "apb.yml")
+
+        tree = yaml.safe_load((tmp_path / "lite_xbar.yml").read_text())
+        ports = tree["connections"]["ports"]
+        params = {name: ip["parameters"] for name, ip in tree["ips"].items()}
+        assert ports["cdc_main_slow_clk_to_slow_clk_slow"] == {
+            "src_clk_i": "clk_i",
+            "src_rst_ni": "rst_ni",
+            "dst_clk_i": "clk_slow_i",
+            "dst_rst_ni": "rst_slow_ni",
+        }
+        assert params["dw_conv_main_wide_32_to_wide_64"] == {
+            "AxiAddrWidth": 32,
+            "AxiSrcPortDataWidth": 32,
+            "AxiDstPortDataWidth": 64,
+        }
+        # axi_lite_to_axi has no clock
+        assert ports["pr_conv_main_mem_axi4lite_to_mem_axi4"] == {}
+        assert params["pr_conv_main_mem_axi4lite_to_mem_axi4"] == {
+            "AxiAddrWidth": 32,
+            "AxiDataWidth": 32,
+            "AxiIdWidth": 1,
+        }
+        assert params["pr_conv_main_apb_axi4lite_to_apb_apb3"] == {
+            "AxiAddrWidth": 32,
+            "AxiDataWidth": 32,
+        }
 
     def test_asoca(self):
         self._test("asoca", "ASoCaInt")

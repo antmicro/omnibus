@@ -1,0 +1,155 @@
+### PORTS ###
+== PORT cpu0 parent: None ==
+clock: clk
+data_width: 32
+id_width: 1
+protocol: axi4
+role: subordinate
+- edge to near_c0 -
+{}
+== PORT cpu1 parent: None ==
+clock: clk
+data_width: 32
+id_width: 1
+protocol: axi4
+role: subordinate
+- edge to near_c1 -
+{}
+== PORT cpu2 parent: None ==
+clock: clk
+data_width: 32
+id_width: 1
+protocol: axi4lite
+role: subordinate
+- edge to far_c2 -
+{}
+== PORT mem parent: None ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4lite
+role: manager
+== PORT near_c0 parent: near ==
+clock: clk
+data_width: 32
+id_width: 1
+protocol: axi4
+role: subordinate
+- edge to near_down -
+{}
+== PORT near_c1 parent: near ==
+clock: clk
+data_width: 32
+id_width: 1
+protocol: axi4
+role: subordinate
+- edge to near_down -
+{}
+== PORT near_down parent: near ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4
+role: manager
+- edge to pr_conv_near_down_axi4 -
+{}
+== PORT far_up parent: far ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4lite
+role: subordinate
+- edge to far_mem -
+{}
+== PORT far_c2 parent: far ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4lite
+role: subordinate
+- edge to far_mem -
+{}
+== PORT far_mem parent: far ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4lite
+role: manager
+- edge to mem -
+protocol: true
+== PORT pr_conv_near_down_axi4 parent: pr_conv_near_down_axi4_to_far_up_axi4lite ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4
+role: subordinate
+- edge to pr_conv_far_up_axi4lite -
+{}
+== PORT pr_conv_far_up_axi4lite parent: pr_conv_near_down_axi4_to_far_up_axi4lite ==
+clock: clk
+data_width: 32
+id_width: 2
+protocol: axi4lite
+role: manager
+- edge to far_up -
+{}
+### COMPONENTS ###
+== COMP near crossbar
+clock: clk
+sub_id_width: 1
+ports:
+  near_c0:
+    clock = clk
+    data_width = 32
+    id_width = 1
+    protocol = axi4
+    role = subordinate
+  near_c1:
+    clock = clk
+    data_width = 32
+    id_width = 1
+    protocol = axi4
+    role = subordinate
+  near_down:
+    clock = clk
+    data_width = 32
+    id_width = 2
+    protocol = axi4
+    role = manager
+== COMP far crossbar
+clock: clk
+sub_id_width: 2
+ports:
+  far_c2:
+    clock = clk
+    data_width = 32
+    id_width = 2
+    protocol = axi4lite
+    role = subordinate
+  far_mem:
+    clock = clk
+    data_width = 32
+    id_width = 2
+    protocol = axi4lite
+    role = manager
+  far_up:
+    clock = clk
+    data_width = 32
+    id_width = 2
+    protocol = axi4lite
+    role = subordinate
+== COMP pr_conv_near_down_axi4_to_far_up_axi4lite pr_conv
+{}
+ports:
+  pr_conv_far_up_axi4lite:
+    clock = clk
+    data_width = 32
+    id_width = 2
+    protocol = axi4lite
+    role = manager
+  pr_conv_near_down_axi4:
+    clock = clk
+    data_width = 32
+    id_width = 2
+    protocol = axi4
+    role = subordinate

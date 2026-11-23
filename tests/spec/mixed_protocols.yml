@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Antmicro
+# SPDX-License-Identifier: Apache-2.0
+
+# No default protocol: the crossbars take the protocol of the ports reaching them
+# first, near is AXI4 and far AXI4-Lite. far's subordinate ports share the ID
+# width coming from near, wider than the one of cpu2, but AXI4-Lite has no IDs.
+desc_version: 1.0
+name: mixed_protocols
+default:
+  data_width: 32
+  clock: clk
+  frequency: 100MHz
+ports:
+  cpu0:
+    role: subordinate
+    protocol: axi4
+  cpu1:
+    role: subordinate
+    protocol: axi4
+  cpu2:
+    role: subordinate
+    protocol: axi4lite
+  mem:
+    role: manager
+    protocol: axi4lite
+crossbars:
+  near:
+    ports:
+      c0:
+        role: subordinate
+      c1:
+        role: subordinate
+      down:
+        role: manager
+  far:
+    ports:
+      up:
+        role: subordinate
+      c2:
+        role: subordinate
+      mem:
+        role: manager
+connections:
+  "cpu0 -> near.c0":
+  "cpu1 -> near.c1":
+  "near.down -> far.up":
+  "cpu2 -> far.c2":
+  "far.mem -> mem":
+address_map:
+  mem:
+    to: mem
+    base: 0x1000_0000
+    size: 0x0001_0000

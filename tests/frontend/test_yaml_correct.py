@@ -36,3 +36,17 @@ class TestYaml:
 
     def test_asoca_implicit_crossbar(self):
         self._test("asoca_implicit_crossbar", "asoca")
+
+    def test_crossbar_backend_params(self):
+        ic = InterconnectBuilder(frontend="yaml")
+        assert ic.read_yaml("tests/spec/xbar_config.yml") == 0, ic.errors
+
+        assert ic.defaults["xbar_latency"] == "none"
+        assert ic.defaults["xbar_max_manager_transactions"] == 2
+        assert ic.components["near"].attributes == {"clock": "clk"}
+        assert ic.components["far"].attributes == {
+            "clock": "clk",
+            "xbar_latency": "all_ports",
+            "xbar_max_subordinate_transactions": 3,
+            "xbar_fall_through": True,
+        }
