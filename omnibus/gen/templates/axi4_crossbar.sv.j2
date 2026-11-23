@@ -39,10 +39,10 @@ module {{ name }}
 
     NoSlvPorts:         NoMasters,
     NoMstPorts:         NoSlaves,
-    MaxMstTrans:        10,
-    MaxSlvTrans:        6,
+    MaxMstTrans:        {{ max_mst_trans }},
+    MaxSlvTrans:        {{ max_slv_trans }},
     FallThrough:        1'b0,
-    LatencyMode:        axi_pkg::CUT_ALL_AX,
+    LatencyMode:        axi_pkg::{{ latency }},
     PipelineStages:     0,
     AxiIdWidthSlvPorts: AxiIdWidthMasters,
     AxiIdUsedSlvPorts:  AxiIdUsed,

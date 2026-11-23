@@ -20,10 +20,10 @@ module {{ name }} (
   localparam axi_pkg::xbar_cfg_t Cfg = '{
     NoSlvPorts:         {{ subordinates | length }},
     NoMstPorts:         {{ managers | length }},
-    MaxMstTrans:        10,
-    MaxSlvTrans:        6,
+    MaxMstTrans:        {{ max_mst_trans }},
+    MaxSlvTrans:        {{ max_slv_trans }},
     FallThrough:        1'b0,
-    LatencyMode:        axi_pkg::CUT_ALL_AX,
+    LatencyMode:        axi_pkg::{{ latency }},
     PipelineStages:     0,
     AxiIdWidthSlvPorts: 0,
     AxiIdUsedSlvPorts:  0,
