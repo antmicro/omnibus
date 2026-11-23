@@ -34,3 +34,23 @@ def test_golden(name):
         generate_crossbar(name, "axi4", *CASES[name], version="test")
         == (GOLDEN / f"{name}.sv").read_text()
     )
+
+
+@pytest.mark.parametrize("protocol", ["axi4", "axi4lite"])
+def test_config(protocol):
+    sv = generate_crossbar(
+        "xbar",
+        protocol,
+        *CASES["xbar_1x2"],
+        version="test",
+        latency="sub_ports",
+        max_manager_transactions=3,
+        max_subordinate_transactions=4,
+    )
+    for line in ("MaxMstTrans:        3,", "MaxSlvTrans:        4,", "CUT_SLV_PORTS,"):
+        assert line in sv
+
+
+def test_unknown_latency():
+    with pytest.raises(ValueError, match="unknown latency 'fast'"):
+        generate_crossbar("xbar", "axi4", *CASES["xbar_1x2"], "test", latency="fast")

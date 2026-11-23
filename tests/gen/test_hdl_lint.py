@@ -36,6 +36,26 @@ CASES = [
         ),
         [],
     ),
+    *[
+        (
+            f"{protocol}_xbar_min",
+            generate_crossbar(
+                f"{protocol}_xbar_min",
+                protocol,
+                ["m0", "m1"],
+                MANAGERS,
+                32,
+                32,
+                1,
+                "test",
+                latency="none",
+                max_manager_transactions=1,
+                max_subordinate_transactions=1,
+            ),
+            [],
+        )
+        for protocol in ("axi4", "axi4lite")
+    ],
     *[(*generate_wrapper(*wrapper, "test"), []) for wrapper in sorted(WRAPPERS)],
     (
         *generate_wrapper("dw_conv", "axi4lite", "axi4lite", "test"),
