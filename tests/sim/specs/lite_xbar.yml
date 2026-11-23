@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Antmicro
+# SPDX-License-Identifier: Apache-2.0
+
+# AXI4-Lite crossbar: AXI4 managers enter through protocol converters, every
+# subordinate is reached through a Lite component.
+desc_version: 1.0
+name: lite_xbar
+default:
+  data_width: 32
+  clock: clk
+  protocol: axi4lite
+clocks:
+  clk:
+    frequency: 100MHz
+  clk_slow:
+    frequency: 73MHz
+ports:
+  cpu:
+    role: subordinate
+    protocol: axi4
+  dma:
+    role: subordinate
+    protocol: axi4
+  regs:
+    role: manager
+  slow:
+    role: manager
+    clock: clk_slow
+  wide:
+    role: manager
+    data_width: 64
+  mem:
+    role: manager
+    protocol: axi4
+  apb:
+    role: manager
+    protocol: apb3
+crossbars:
+  main:
+    ports:
+      cpu:
+        role: subordinate
+      dma:
+        role: subordinate
+      regs:
+        role: manager
+      slow:
+        role: manager
+      wide:
+        role: manager
+      mem:
+        role: manager
+      apb:
+        role: manager
+connections:
+  "cpu -> main.cpu":
+  "dma -> main.dma":
+  "main.regs -> regs":
+    registers: 1
+  "main.slow -> slow":
+    cdc: true
+  "main.wide -> wide":
+  "main.mem -> mem":
+  "main.apb -> apb":
+address_map:
+  regs:
+    to: regs
+    base: 0x1000_0000
+    size: 0x0000_1000
+  slow:
+    to: slow
+    base: 0x2000_0000
+    size: 0x0000_1000
+  wide:
+    to: wide
+    base: 0x3000_0000
+    size: 0x0000_1000
+  mem:
+    to: mem
+    base: 0x4000_0000
+    size: 0x0010_0000
+  apb:
+    to: apb
+    base: 0x5000_0000
+    size: 0x0000_1000

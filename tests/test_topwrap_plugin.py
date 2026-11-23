@@ -56,6 +56,18 @@ def test_generate(tmp_path):
     )
 
 
+def test_generate_lite(tmp_path):
+    res = generate(
+        tmp_path,
+        old='protocol: AXI4\n\nports:\n  from_manager:\n    role: "subordinate"\n',
+        new='protocol: AXI4Lite\n\nports:\n  from_manager:\n    role: "subordinate"\n'
+        "    protocol: AXI4\n",
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    crossbar = tmp_path / "build" / "src" / "axi_ic" / "axi_ic_axi_crossbar_main.sv"
+    assert "axi_lite_xbar" in crossbar.read_text()
+
+
 @pytest.mark.parametrize(
     "old, new, message",
     [
@@ -71,8 +83,8 @@ def test_generate(tmp_path):
         ),
         (
             'role: "subordinate"\n',
-            'role: "subordinate"\n    protocol: AXI4Lite\n',
-            "component 'main' generated with port 'main_from_manager' of protocol 'axi4lite'",
+            'role: "subordinate"\n    protocol: APB\n',
+            "generated from protocol 'apb3' to 'axi4'",
         ),
     ],
 )

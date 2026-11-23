@@ -50,7 +50,11 @@ def burst_in(lo: int, hi: int, nbytes: int, beats: int, position: str = "random"
 
 
 async def check_unmapped(env, port, address: int, beats: int, size: int, write: bool):
-    """One access to an unmapped address: DECERR, and no memory changes."""
+    """
+    One access to an unmapped address: DECERR, and no memory changes. A manager entering
+    crossbars of another protocol gets SLVERR on writes, pulp's axi_to_axi_lite merges
+    the write responses of a burst into one with it.
+    """
     manager = env.managers[port.name]
     length = beats * size
     log2_size = size.bit_length() - 1
@@ -74,7 +78,10 @@ async def check_unmapped(env, port, address: int, beats: int, size: int, write: 
                 size=log2_size,
             )
         )
-    assert rsp.resp == AxiResp.DECERR, (
+    expected = AxiResp.DECERR
+    if write and env.model.protocol not in (None, port.protocol):
+        expected = AxiResp.SLVERR
+    assert rsp.resp == expected, (
         f"{port.name} {kind} of {beats} beats of {size} bytes at {address:#x}: "
         f"{rsp.resp!r}"
     )

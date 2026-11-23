@@ -28,6 +28,13 @@ EXPECTED_MODULES = {
     "chain": {"axi_crossbar_near", "axi_crossbar_far"},
     "dw_mix": {"axi_dw_conv_wrapper"},
     "lite": {"axi_prconv_axi_axilite"},
+    "lite_xbar": {
+        "axi4lite_cdc",
+        "axi4lite_dw_conv",
+        "axi4lite_register",
+        "axi4lite_to_apb3",
+        "axi4lite_to_axi4",
+    },
     "regslice": {"axi_buffer_wrapper"},
     "apb": {"axi_prconv_axi_apb"},
 }

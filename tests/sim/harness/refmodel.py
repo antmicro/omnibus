@@ -53,6 +53,8 @@ class SpecModel:
     windows: list[Window]
     addr_width: int = 32
     unsupported: set[str] = field(default_factory=set)
+    # default protocol, the protocol of all crossbars when set
+    protocol: str | None = None
 
     @property
     def managers(self) -> list[Port]:
@@ -146,4 +148,5 @@ def load(spec_path: Path) -> SpecModel:
         windows=windows,
         addr_width=ic.globals.get("addr_width", 32),
         unsupported=unsupported,
+        protocol=ic.defaults.get("protocol"),
     )

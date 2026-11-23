@@ -10,6 +10,7 @@ omnibus/third_party/axi/src/axi_burst_splitter.sv
 omnibus/third_party/axi/src/axi_cdc_dst.sv
 omnibus/third_party/axi/src/axi_cdc_src.sv
 omnibus/third_party/axi/src/axi_cdc.sv
+omnibus/third_party/axi/src/axi_cut.sv
 omnibus/third_party/axi/src/axi_demux_id_counters.sv
 omnibus/third_party/axi/src/axi_demux_simple.sv
 omnibus/third_party/axi/src/axi_demux.sv
@@ -18,7 +19,12 @@ omnibus/third_party/axi/src/axi_dw_downsizer.sv
 omnibus/third_party/axi/src/axi_dw_upsizer.sv
 omnibus/third_party/axi/src/axi_err_slv.sv
 omnibus/third_party/axi/src/axi_id_prepend.sv
+omnibus/third_party/axi/src/axi_lite_demux.sv
+omnibus/third_party/axi/src/axi_lite_dw_converter.sv
+omnibus/third_party/axi/src/axi_lite_mux.sv
 omnibus/third_party/axi/src/axi_lite_to_apb.sv
+omnibus/third_party/axi/src/axi_lite_to_axi.sv
+omnibus/third_party/axi/src/axi_lite_xbar.sv
 omnibus/third_party/axi/src/axi_multicut.sv
 omnibus/third_party/axi/src/axi_mux.sv
 omnibus/third_party/axi/src/axi_to_axi_lite.sv
