@@ -1,6 +1,6 @@
 [submodule "omnibus/third_party/axi"]
 	path = omnibus/third_party/axi
-	url = https://github.com/antmicro/axi
+	url = https://github.com/pulp-platform/axi
 [submodule "omnibus/third_party/common_cells"]
 	path = omnibus/third_party/common_cells
 	url = https://github.com/pulp-platform/common_cells

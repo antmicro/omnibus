@@ -181,7 +181,7 @@ class OmnibusPlugin(BasePlugin):
 
     def post_output_writing(self, ctx: BuildContext, target_dir: OutputDir):
         # the Pulp sources come from the pulp-platform.org::axi core and its dependencies,
-        # github.com/antmicro/axi provides the version omnibus is developed against
+        # the omnibus/third_party/axi submodule pins the version omnibus is developed against
         common_vlnv = (
             f"antmicro.com:omnibus:common:{importlib.metadata.version('omnibus')}"
         )
