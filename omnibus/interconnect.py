@@ -369,6 +369,13 @@ def InterconnectBuilder(frontend="yaml", backend="topwrap_pulpplatform"):
                         port.attributes[param] = val
                         dest.attributes[param] = val
 
+            # default protocol forces the protocol of all crossbars, components inserted
+            # later take theirs from the ports they connect
+            if "protocol" in self.defaults:
+                for port in self.ports.values():
+                    if port.parent is not None:
+                        port.attributes["protocol"] = self.defaults["protocol"]
+
             ports_to_process = []
 
             for attr, barrier in {
@@ -438,16 +445,16 @@ def InterconnectBuilder(frontend="yaml", backend="topwrap_pulpplatform"):
                     destname = edge.dest
                     dest = self.ports[destname]
 
-                    # separate handling for crossbars, they expand id
+                    # separate handling for crossbars, AXI4 ones expand id
                     if port.parent is not None and port.parent == dest.parent:
                         crossbar = self.components[port.parent]
+                        expand = 0
+                        if port.attributes["protocol"] == "axi4":
+                            expand = crossbar.sub_log2
 
-                        if (
-                            dest.attributes.get("id_width", 0)
-                            <= id_width + crossbar.sub_log2
-                        ):
+                        if dest.attributes.get("id_width", 0) <= id_width + expand:
                             ports_to_process.append(destname)
-                            dest.attributes["id_width"] = id_width + crossbar.sub_log2
+                            dest.attributes["id_width"] = id_width + expand
 
                             crossbar.attributes["sub_id_width"] = max(
                                 crossbar.attributes.get("sub_id_width", 0), id_width
@@ -549,6 +556,14 @@ def InterconnectBuilder(frontend="yaml", backend="topwrap_pulpplatform"):
                         destattr = dest.attributes[param]
 
                         if portattr == destattr:
+                            continue
+
+                        # only AXI4 has ids, other protocols carry id_width along unused
+                        protocols = {
+                            port.attributes["protocol"],
+                            dest.attributes["protocol"],
+                        }
+                        if param == "id_width" and protocols != {"axi4"}:
                             continue
 
                         name_comp = (
