@@ -96,7 +96,7 @@ For the allowed set of values, see the corresponding fields in other sections.
 * - `frequency`
   - frequency to be used by clocks
 * - `protocol`
-  - bus protocol of interconnect ports
+  - bus protocol of interconnect ports, and of all crossbars: ports of other protocols get protocol converters. When unset, each crossbar takes the protocol of the ports reaching it
 :::
 
 #### Backend Specific
@@ -110,13 +110,13 @@ Other backends report them as unknown with a warning.
 * - `axi_max_reads`
   - max number of outstanding reads of data width and ID width converters
 * - `xbar_latency`
-  - spill registers of the crossbars, see [Crossbars](#Crossbars)
+  - spill registers of the crossbars, see [Crossbars](#crossbars)
 * - `xbar_max_manager_transactions`
-  - transactions in flight per manager of the crossbars, see [Crossbars](#Crossbars)
+  - transactions in flight per manager of the crossbars, see [Crossbars](#crossbars)
 * - `xbar_max_subordinate_transactions`
-  - transactions in flight per subordinate of the crossbars, see [Crossbars](#Crossbars)
+  - transactions in flight per subordinate of the crossbars, see [Crossbars](#crossbars)
 * - `xbar_fall_through`
-  - fall-through FIFOs in the crossbars, see [Crossbars](#Crossbars)
+  - fall-through FIFOs in the crossbars, see [Crossbars](#crossbars)
 :::
 
 ### Clocks
@@ -202,7 +202,7 @@ They specify whether the port is a subordinate or a manager with respect to the 
 ##### Pulp Platform Axi
 Accepted only with the `topwrap_pulpplatform` backend (the default), which defines them in `omnibus/backend/topwrap_pulpplatform.schema.yml`.
 Other backends report them as unknown fields, with an error.
-Each one is taken from the crossbar, then from [Defaults](#Defaults), then the default below applies.
+Each one is taken from the crossbar, then from [Default](#default), then the default below applies.
 
 :::{list-table}
 * - **Field Name**

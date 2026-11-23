@@ -283,7 +283,9 @@ It also records the accepted NONSEQ and SEQ address phases (`xfers`) and the BUS
 
 Each Tier 1 access is checked three ways: the response code, the data read back, and, through `prime()` and `check_write()`, that it landed in the right memory at the right address.
 
-Tier 2 collects accesses the interconnect has to refuse. The gaps come from `SpecModel.gaps()`, the address ranges no window covers; the access never reaches a target, so a leaked write shows as changed tags and a leaked read as an OKAY response.
+Tier 2 collects accesses the interconnect has to refuse.
+An AXI4 manager entering crossbars of another protocol, set by `default.protocol`, gets SLVERR instead of DECERR on writes: pulp's `axi_to_axi_lite` merges the write responses of a burst into one.
+The gaps come from `SpecModel.gaps()`, the address ranges no window covers; the access never reaches a target, so a leaked write shows as changed tags and a leaked read as an OKAY response.
 A gap smaller than a bus word is accessed with narrower beats, so no gap is skipped; `specs/small_gaps.yml` has gaps of 4 bytes and 1 byte for this. A specification has to leave a gap, and in `mixed_legal_and_unmapped` every manager needs a legal range to read and to write as well: the test fails otherwise, instead of testing nothing. Given that, every reader and writer issues both kinds of access.
 In `mixed_legal_and_unmapped`, reads use the lower half of a window, which nothing writes, and each manager writes only to its own part of the upper half, so the data checks hold with all managers running at once.
 

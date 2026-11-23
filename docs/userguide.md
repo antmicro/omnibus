@@ -48,6 +48,7 @@ The ports are described from the perspective of the interconnect, so connect the
 
 The interconnect has the data width of 64, automatically generated clock `clk` with frequency of 10MHz assigned to all ports and components.
 The interconnect mostly uses AXI4 protocol, but `pout1` uses AXI4Lite, Omnibus notices that and inserts protocol converters.  
+The protocol in `default` is also the protocol of the crossbars, set it to AXI4Lite to build the interconnect on AXI4-Lite, see the [AXI4-Lite example](./examples.md#axi4-lite-interconnect).  
 
 Currently, you can use Omnibus in two ways - visualization and generation.
 
