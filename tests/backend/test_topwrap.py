@@ -75,6 +75,24 @@ class TestTopwrapBackend:
         assert os.path.isfile(tmp_path / "src" / "ic0_axi_crossbar_main.sv")
         assert os.path.isfile(tmp_path / "src" / "axi_prconv_axi_axilite.sv")
 
+    def test_xbar_config(self, tmp_path, monkeypatch):
+        (tmp_path / "src").mkdir()
+        ic = InterconnectBuilder(frontend="yaml", backend="topwrap_pulpplatform")
+        ic.read_yaml(os.path.abspath("tests/spec/xbar_config.yml"))
+        ic.process()
+        monkeypatch.chdir(tmp_path)
+        ic.generate(str(tmp_path))
+        assert len(ic.errors) == 0
+
+        near = (tmp_path / "src" / "axi_crossbar_near.sv").read_text()
+        far = (tmp_path / "src" / "axi_crossbar_far.sv").read_text()
+        # from default, the rest keeps the omnibus-gen defaults
+        for line in ("NO_LATENCY,", "MaxMstTrans:        2,", "MaxSlvTrans:        6,"):
+            assert line in near
+        # overridden in the crossbar
+        for line in ("CUT_ALL_PORTS,", "MaxMstTrans:        2,", "MaxSlvTrans:        3,"):
+            assert line in far
+
     def test_asoca(self):
         self._test("asoca", "ASoCaInt")
 

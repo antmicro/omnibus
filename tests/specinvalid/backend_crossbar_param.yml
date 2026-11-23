@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Antmicro
+# SPDX-License-Identifier: Apache-2.0
+
+desc_version: 1.0
+
+default:
+  data_width: 32
+  protocol: AXI4
+  clock: clk
+  frequency: 1
+  #topwrap_pulpplatform parameters, with values invalid for them
+  xbar_latency: fast
+  xbar_max_manager_transactions: 0
+  xbar_max_subordinate_transactions: 0
+
+ports:
+  a:
+    role: "subordinate"
+  b:
+    role: "manager"
+
+crossbars:
+  main:
+    xbar_latency: fast
+    xbar_max_manager_transactions: 0
+    xbar_max_subordinate_transactions: 0
+    ports:
+      a:
+        role: "subordinate"
+      b:
+        role: "manager"
+
+connections:
+  "a -> main.a":
+  "main.b -> b":
+
+address_map:
+  b:
+    to: b
+    size: 0
+    base: 0

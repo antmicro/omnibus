@@ -68,6 +68,15 @@ def test_generate_lite(tmp_path):
     assert "axi_lite_xbar" in crossbar.read_text()
 
 
+def test_generate_xbar_config(tmp_path):
+    res = generate(
+        tmp_path, old="protocol: AXI4\n", new="protocol: AXI4\n  xbar_latency: none\n"
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    crossbar = tmp_path / "build" / "src" / "axi_ic" / "axi_ic_axi_crossbar_main.sv"
+    assert "NO_LATENCY" in crossbar.read_text()
+
+
 @pytest.mark.parametrize(
     "old, new, message",
     [
