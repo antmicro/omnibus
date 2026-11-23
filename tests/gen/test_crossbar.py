@@ -46,8 +46,14 @@ def test_config(protocol):
         latency="sub_ports",
         max_manager_transactions=3,
         max_subordinate_transactions=4,
+        fall_through=True,
     )
-    for line in ("MaxMstTrans:        3,", "MaxSlvTrans:        4,", "CUT_SLV_PORTS,"):
+    for line in (
+        "MaxMstTrans:        3,",
+        "MaxSlvTrans:        4,",
+        "CUT_SLV_PORTS,",
+        "FallThrough:        1'b1,",
+    ):
         assert line in sv
 
 

@@ -51,6 +51,7 @@ CASES = [
                 latency="none",
                 max_manager_transactions=1,
                 max_subordinate_transactions=1,
+                fall_through=True,
             ),
             [],
         )
