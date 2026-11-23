@@ -3,8 +3,9 @@
 #
 # Parameters the topwrap_pulpplatform backend adds to the specification, as an
 # extension of omnibus/frontend/spec.schema.yml: properties under $defs/default
-# are accepted in `default`, those under $defs/connection in every connection's
-# parameters. See "Backends" in docs/toolorganization.md.
+# are accepted in `default`, those under $defs/crossbar in every crossbar and
+# those under $defs/connection in every connection's parameters. See "Backends"
+# in docs/toolorganization.md.
 
 $schema: https://json-schema.org/draft/2020-12/schema
 
@@ -15,10 +16,45 @@ $defs:
       (their AxiMaxReads parameter).
     $ref: "https://github.com/antmicro/omnibus/spec.schema.yml#/$defs/positive_int"
 
+  xbar_latency:
+    description: >-
+      Spill registers of the crossbars (their LatencyMode): on the address channels
+      (ax) or all channels (ports) of the crossbar's subordinate (sub), manager (mgr)
+      or all ports. Defaults to all_ax.
+    enum: [none, sub_ax, mgr_ax, all_ax, sub_ports, mgr_ports, all_ports]
+    x-error-message: "invalid crossbar latency '{instance}', expected one of [none, sub_ax, mgr_ax, all_ax, sub_ports, mgr_ports, all_ports]"
+
+  xbar_max_manager_transactions:
+    description: >-
+      Transactions each manager connected to a crossbar can have in flight
+      (its MaxMstTrans). Defaults to 10.
+    $ref: "https://github.com/antmicro/omnibus/spec.schema.yml#/$defs/positive_int"
+
+  xbar_max_subordinate_transactions:
+    description: >-
+      Transactions each subordinate connected to a crossbar can have in flight
+      (its MaxSlvTrans). Defaults to 6.
+    $ref: "https://github.com/antmicro/omnibus/spec.schema.yml#/$defs/positive_int"
+
+  crossbar:
+    properties:
+      xbar_latency:
+        $ref: "#/$defs/xbar_latency"
+      xbar_max_manager_transactions:
+        $ref: "#/$defs/xbar_max_manager_transactions"
+      xbar_max_subordinate_transactions:
+        $ref: "#/$defs/xbar_max_subordinate_transactions"
+
   default:
     properties:
       axi_max_reads:
         $ref: "#/$defs/axi_max_reads"
+      xbar_latency:
+        $ref: "#/$defs/xbar_latency"
+      xbar_max_manager_transactions:
+        $ref: "#/$defs/xbar_max_manager_transactions"
+      xbar_max_subordinate_transactions:
+        $ref: "#/$defs/xbar_max_subordinate_transactions"
 
   connection:
     properties:

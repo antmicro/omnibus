@@ -27,24 +27,29 @@ SCHEMA = _load_schema(__package__, "spec.schema.yml")
 
 #: where SCHEMA expects the selected backend's schema extension
 BACKEND_SCHEMA_URI = "urn:omnibus:backend"
-_NO_BACKEND_EXTENSION = {"$defs": {"default": {}, "connection": {}}}
+_NO_BACKEND_EXTENSION = {"$defs": {"default": {}, "crossbar": {}, "connection": {}}}
 
 
 @functools.cache
-def _validator(extension):
+def _registry(extension):
     """
-    Validator for SCHEMA with a backend's extension registered: `extension` is
-    a file name in omnibus/backend, or None for a backend without one.
+    Schema registry with a backend's extension: `extension` is a file name in
+    omnibus/backend, or None for a backend without one.
     """
     fragment = (
         _NO_BACKEND_EXTENSION
         if extension is None
         else _load_schema("omnibus.backend", extension)
     )
-    registry = Registry().with_resource(
+    return Registry().with_resource(
         BACKEND_SCHEMA_URI, Resource(fragment, specification=DRAFT202012)
     )
-    return jsonschema.Draft202012Validator(SCHEMA, registry=registry)
+
+
+@functools.cache
+def _validator(extension):
+    """Validator for SCHEMA with a backend's extension, see _registry()"""
+    return jsonschema.Draft202012Validator(SCHEMA, registry=_registry(extension))
 
 
 def _suggestion(name, allowed, fold_case=False):
@@ -222,8 +227,12 @@ class Frontend(FrontendBase):
         if message is not None:
             return [f"{self._location(error, key)}ERROR: in {where}, {message}"]
 
-        if error.validator == "additionalProperties":
-            known = error.schema.get("properties", {})
+        if error.validator in ("additionalProperties", "unevaluatedProperties"):
+            known = dict(error.schema.get("properties", {}))
+            if "$ref" in error.schema:
+                registry = _registry(getattr(self, "SCHEMA_EXTENSION", None))
+                ref = registry.resolver().lookup(error.schema["$ref"]).contents
+                known |= ref.get("properties", {})
             allowed = sorted(known)
             return [
                 f"{self._location(error, name)}ERROR: in {where}, unknown field '{name}'"

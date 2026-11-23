@@ -43,11 +43,12 @@ class Component:
 
 
 class MappedComponent:
-    def __init__(self, name, glbattr, defattr, address_map):
+    def __init__(self, name, glbattr, defattr, address_map, attributes):
         self.name = name
         self.glbattr = glbattr
         self.defattr = defattr
         self.address_map = address_map
+        self.attributes = attributes
 
         self.srcports = {}
         self.dstports = {}

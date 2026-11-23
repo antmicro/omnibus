@@ -109,6 +109,12 @@ Other backends report them as unknown with a warning.
   - **Description**
 * - `axi_max_reads`
   - max number of outstanding reads of data width and ID width converters
+* - `xbar_latency`
+  - spill registers of the crossbars, see [Crossbars](#Crossbars)
+* - `xbar_max_manager_transactions`
+  - transactions in flight per manager of the crossbars, see [Crossbars](#Crossbars)
+* - `xbar_max_subordinate_transactions`
+  - transactions in flight per subordinate of the crossbars, see [Crossbars](#Crossbars)
 :::
 
 ### Clocks
@@ -189,6 +195,33 @@ name:
 ```
 where `name` has to be unique to the crossbar, while `role` takes either `subordinate` or `manager` as arguments.
 They specify whether the port is a subordinate or a manager with respect to the crossbar.
+
+#### Backend specific parameters
+##### Pulp Platform Axi
+Accepted only with the `topwrap_pulpplatform` backend (the default), which defines them in `omnibus/backend/topwrap_pulpplatform.schema.yml`.
+Other backends report them as unknown fields, with an error.
+Each one is taken from the crossbar, then from [Defaults](#Defaults), then the default below applies.
+
+:::{list-table}
+* - **Field Name**
+  - **Allowed Values**
+  - **Default**
+  - **Description**
+* - `xbar_latency`
+  - `none`, `sub_ax`, `mgr_ax`, `all_ax`, `sub_ports`, `mgr_ports`, `all_ports`
+  - `all_ax`
+  - spill registers on the address channels (`ax`) or on all channels (`ports`) of the crossbar's subordinate (`sub`), manager (`mgr`) or all ports. Each register adds a clock cycle of latency
+* - `xbar_max_manager_transactions`
+  - any positive integer
+  - `10`
+  - transactions each manager connected to the crossbar can have in flight
+* - `xbar_max_subordinate_transactions`
+  - any positive integer
+  - `6`
+  - transactions each subordinate connected to the crossbar can have in flight
+:::
+
+`none` with one transaction each gives the smallest crossbar, which suits managers that issue one request at a time.
 
 The crossbars field can be omitted.
 In such case:

@@ -229,6 +229,12 @@ class FrontendBase:
 
         nattrs["clock"] = attrs.pop("clock")
 
+        for attrname in list(attrs):
+            if attrname in self.parse_crossbar:
+                nattrs[attrname] = self.parse_crossbar[attrname](
+                    attrname, attrs.pop(attrname), where
+                )
+
         # all used ones are removed by this point, anything left is an error
         for attrname in attrs:
             self.errors.append(f"ERROR: {where} parameter '{attrname}' undefined")

@@ -53,6 +53,17 @@ class PulpCrossbar(MappedComponent):
 
             managers[portname] = ranges
 
+        # unset ones keep the omnibus-gen defaults
+        config = {}
+        for key in (
+            "latency",
+            "max_manager_transactions",
+            "max_subordinate_transactions",
+        ):
+            val = self.attributes.get(f"xbar_{key}", self.defattr.get(f"xbar_{key}"))
+            if val is not None:
+                config[key] = val
+
         srcattr = next(iter(self.srcports.values())).attributes
         filename = os.path.join("src", f"{self.core}.sv")
         with open(os.path.join(outdir, filename), "w") as file:
@@ -66,6 +77,7 @@ class PulpCrossbar(MappedComponent):
                     srcattr["data_width"],
                     srcattr["id_width"],
                     omnibus_version(),
+                    **config,
                 )
             )
 
@@ -399,7 +411,15 @@ class Backend:
 
     def __init__(self):
         self.parse_global = {}
-        self.parse_default = {"axi_max_reads": self._parse_positive_int}
+        # crossbar parameters, also accepted in `default`
+        self.parse_crossbar = {
+            "xbar_latency": self._parse_str,
+            "xbar_max_manager_transactions": self._parse_positive_int,
+            "xbar_max_subordinate_transactions": self._parse_positive_int,
+        }
+        self.parse_default = {
+            "axi_max_reads": self._parse_positive_int
+        } | self.parse_crossbar
 
         self.parse_connections = {"axi_max_reads": self._parse_positive_int}
         # connection parameters copied onto the port the connection starts at,
@@ -470,7 +490,11 @@ class Backend:
 
             self.real_components.append(
                 REGISTRY[component.kind][protocol](
-                    name, self.globals, self.defaults, component.address_map
+                    name,
+                    self.globals,
+                    self.defaults,
+                    component.address_map,
+                    component.attributes,
                 )
             )
 

@@ -20,6 +20,7 @@ class Backend:
     def __init__(self):
         self.parse_global = {}
         self.parse_default = {}
+        self.parse_crossbar = {}
         self.parse_connections = {}
         self.port_connection_params = []
 

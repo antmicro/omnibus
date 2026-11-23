@@ -16,8 +16,8 @@
 #     list their known keys but do not forbid additional ones.
 #
 # Parameters that only a backend understands are not defined here either: each
-# backend can extend `default` and connection parameters with a schema fragment of
-# its own (e.g. omnibus/backend/topwrap_pulpplatform.schema.yml). The frontend
+# backend can extend `default`, crossbar and connection parameters with a schema
+# fragment of its own (e.g. omnibus/backend/topwrap_pulpplatform.schema.yml). The frontend
 # registers the selected backend's fragment as urn:omnibus:backend, which the
 # $refs below point at.
 #
@@ -128,7 +128,10 @@ properties:
     additionalProperties:
       type: object
       required: [ports]
-      additionalProperties: false
+      # unlike additionalProperties, also allows the backend's crossbar parameters
+      unevaluatedProperties: false
+      # backend-specific crossbar parameters
+      $ref: "urn:omnibus:backend#/$defs/crossbar"
       properties:
         clock:
           description: Crossbar clock; inferred from the design when unset.
