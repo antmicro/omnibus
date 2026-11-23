@@ -48,6 +48,7 @@ def generate_crossbar(
     latency="all_ax",
     max_manager_transactions=10,
     max_subordinate_transactions=6,
+    fall_through=False,
 ):
     """
     Returns SystemVerilog of module `name` wrapping axi_xbar or axi_lite_xbar with flat ports
@@ -63,6 +64,8 @@ def generate_crossbar(
                    of the subordinate (sub), manager (mgr) or all ports, see LATENCIES
     max_manager_transactions     - transactions each connected manager can have in flight
     max_subordinate_transactions - transactions each connected subordinate can have in flight
+    fall_through - FIFOs routing the responses and write data in fall-through mode, saves
+                   the cycle W waits after AW for its route
     """
     if latency not in LATENCIES:
         raise ValueError(f"unknown latency '{latency}', see LATENCIES")
@@ -70,6 +73,7 @@ def generate_crossbar(
         "latency": LATENCIES[latency],
         "max_mst_trans": max_manager_transactions,
         "max_slv_trans": max_subordinate_transactions,
+        "fall_through": int(fall_through),
     }
     rules = [
         (idx, base, size)
