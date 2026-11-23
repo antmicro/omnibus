@@ -115,6 +115,8 @@ Other backends report them as unknown with a warning.
   - transactions in flight per manager of the crossbars, see [Crossbars](#Crossbars)
 * - `xbar_max_subordinate_transactions`
   - transactions in flight per subordinate of the crossbars, see [Crossbars](#Crossbars)
+* - `xbar_fall_through`
+  - fall-through FIFOs in the crossbars, see [Crossbars](#Crossbars)
 :::
 
 ### Clocks
@@ -219,9 +221,14 @@ Each one is taken from the crossbar, then from [Defaults](#Defaults), then the d
   - any positive integer
   - `6`
   - transactions each subordinate connected to the crossbar can have in flight
+* - `xbar_fall_through`
+  - `true` or `false`
+  - `false`
+  - fall-through mode of the FIFOs routing responses and write data, so write data does not wait a cycle after its address. Lengthens the combinational paths through the crossbar
 :::
 
 `none` with one transaction each gives the smallest crossbar, which suits managers that issue one request at a time.
+Adding `xbar_fall_through` saves a cycle on every write of subordinates that wait for the address and write data together.
 
 The crossbars field can be omitted.
 In such case:

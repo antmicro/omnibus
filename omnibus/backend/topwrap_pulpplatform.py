@@ -59,6 +59,7 @@ class PulpCrossbar(MappedComponent):
             "latency",
             "max_manager_transactions",
             "max_subordinate_transactions",
+            "fall_through",
         ):
             val = self.attributes.get(f"xbar_{key}", self.defattr.get(f"xbar_{key}"))
             if val is not None:
@@ -416,6 +417,7 @@ class Backend:
             "xbar_latency": self._parse_str,
             "xbar_max_manager_transactions": self._parse_positive_int,
             "xbar_max_subordinate_transactions": self._parse_positive_int,
+            "xbar_fall_through": self._parse_bool,
         }
         self.parse_default = {
             "axi_max_reads": self._parse_positive_int

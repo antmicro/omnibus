@@ -36,6 +36,12 @@ $defs:
       (its MaxSlvTrans). Defaults to 6.
     $ref: "https://github.com/antmicro/omnibus/spec.schema.yml#/$defs/positive_int"
 
+  xbar_fall_through:
+    description: >-
+      Fall-through FIFOs in the crossbars (their FallThrough): write data does not
+      wait a cycle after its address for its route. Defaults to false.
+    type: boolean
+
   crossbar:
     properties:
       xbar_latency:
@@ -44,6 +50,8 @@ $defs:
         $ref: "#/$defs/xbar_max_manager_transactions"
       xbar_max_subordinate_transactions:
         $ref: "#/$defs/xbar_max_subordinate_transactions"
+      xbar_fall_through:
+        $ref: "#/$defs/xbar_fall_through"
 
   default:
     properties:
@@ -55,6 +63,8 @@ $defs:
         $ref: "#/$defs/xbar_max_manager_transactions"
       xbar_max_subordinate_transactions:
         $ref: "#/$defs/xbar_max_subordinate_transactions"
+      xbar_fall_through:
+        $ref: "#/$defs/xbar_fall_through"
 
   connection:
     properties:
