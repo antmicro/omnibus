@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Antmicro
 # SPDX-License-Identifier: Apache-2.0
 
-# Smallest AXI4 crossbar configuration: no spill registers, one
-# transaction in flight per manager and per subordinate.
+# AXI4 crossbar with the least buffering and latency: no spill registers, one
+# transaction in flight per manager and per subordinate, fall-through FIFOs.
 desc_version: 1.0
 name: xbar_min
 default:
@@ -13,6 +13,7 @@ default:
   xbar_latency: none
   xbar_max_manager_transactions: 1
   xbar_max_subordinate_transactions: 1
+  xbar_fall_through: true
 ports:
   cpu0:
     role: subordinate

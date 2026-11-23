@@ -190,9 +190,11 @@ class TestYaml:
         self._test(
             "backend_crossbar_param",
             [
-                "tests/specinvalid/backend_crossbar_param.yml:24:5: ERROR: in 'crossbars.main.xbar_latency', invalid crossbar latency 'fast', expected one of [none, sub_ax, mgr_ax, all_ax, sub_ports, mgr_ports, all_ports]",
-                "tests/specinvalid/backend_crossbar_param.yml:25:5: ERROR: in 'crossbars.main.xbar_max_manager_transactions', 0 is less than the minimum of 1",
-                "tests/specinvalid/backend_crossbar_param.yml:26:5: ERROR: in 'crossbars.main.xbar_max_subordinate_transactions', 0 is less than the minimum of 1",
+                "tests/specinvalid/backend_crossbar_param.yml:28:5: ERROR: in 'crossbars.main.xbar_fall_through', expected true or false, got a string ('yes')",
+                "tests/specinvalid/backend_crossbar_param.yml:25:5: ERROR: in 'crossbars.main.xbar_latency', invalid crossbar latency 'fast', expected one of [none, sub_ax, mgr_ax, all_ax, sub_ports, mgr_ports, all_ports]",
+                "tests/specinvalid/backend_crossbar_param.yml:26:5: ERROR: in 'crossbars.main.xbar_max_manager_transactions', 0 is less than the minimum of 1",
+                "tests/specinvalid/backend_crossbar_param.yml:27:5: ERROR: in 'crossbars.main.xbar_max_subordinate_transactions', 0 is less than the minimum of 1",
+                "tests/specinvalid/backend_crossbar_param.yml:15:3: ERROR: in 'default.xbar_fall_through', expected true or false, got a string ('yes')",
                 "tests/specinvalid/backend_crossbar_param.yml:12:3: ERROR: in 'default.xbar_latency', invalid crossbar latency 'fast', expected one of [none, sub_ax, mgr_ax, all_ax, sub_ports, mgr_ports, all_ports]",
                 "tests/specinvalid/backend_crossbar_param.yml:13:3: ERROR: in 'default.xbar_max_manager_transactions', 0 is less than the minimum of 1",
                 "tests/specinvalid/backend_crossbar_param.yml:14:3: ERROR: in 'default.xbar_max_subordinate_transactions', 0 is less than the minimum of 1",
@@ -202,9 +204,10 @@ class TestYaml:
         self._test(
             "backend_crossbar_param",
             [
-                "tests/specinvalid/backend_crossbar_param.yml:24:5: ERROR: in 'crossbars.main', unknown field 'xbar_latency', allowed ones are ['clock', 'ports']",
-                "tests/specinvalid/backend_crossbar_param.yml:25:5: ERROR: in 'crossbars.main', unknown field 'xbar_max_manager_transactions', allowed ones are ['clock', 'ports']",
-                "tests/specinvalid/backend_crossbar_param.yml:26:5: ERROR: in 'crossbars.main', unknown field 'xbar_max_subordinate_transactions', allowed ones are ['clock', 'ports']",
+                "tests/specinvalid/backend_crossbar_param.yml:25:5: ERROR: in 'crossbars.main', unknown field 'xbar_latency', allowed ones are ['clock', 'ports']",
+                "tests/specinvalid/backend_crossbar_param.yml:26:5: ERROR: in 'crossbars.main', unknown field 'xbar_max_manager_transactions', allowed ones are ['clock', 'ports']",
+                "tests/specinvalid/backend_crossbar_param.yml:27:5: ERROR: in 'crossbars.main', unknown field 'xbar_max_subordinate_transactions', allowed ones are ['clock', 'ports']",
+                "tests/specinvalid/backend_crossbar_param.yml:28:5: ERROR: in 'crossbars.main', unknown field 'xbar_fall_through', allowed ones are ['clock', 'ports']",
             ],
             backend="graphviz",
         )
@@ -440,7 +443,7 @@ class TestYaml:
                 "tests/specinvalid/crossbars_err.yml:34:5: ERROR: in 'crossbars.c.ports', at least one manager port must be provided",
                 "tests/specinvalid/crossbars_err.yml:39:5: ERROR: in 'crossbars.d.ports', expected at least 2 entries, got 1 ('da')",
                 "tests/specinvalid/crossbars_err.yml:39:5: ERROR: in 'crossbars.d.ports', at least one subordinate port must be provided",
-                "tests/specinvalid/crossbars_err.yml:49:5: ERROR: in 'crossbars.e', unknown field 'thisfieldmustnotexist', allowed ones are ['clock', 'ports', 'xbar_latency', 'xbar_max_manager_transactions', 'xbar_max_subordinate_transactions']",
+                "tests/specinvalid/crossbars_err.yml:49:5: ERROR: in 'crossbars.e', unknown field 'thisfieldmustnotexist', allowed ones are ['clock', 'ports', 'xbar_fall_through', 'xbar_latency', 'xbar_max_manager_transactions', 'xbar_max_subordinate_transactions']",
                 "tests/specinvalid/crossbars_err.yml:44:5: ERROR: in 'crossbars.e.ports', at least one subordinate port must be provided",
                 "tests/specinvalid/crossbars_err.yml:52:5: ERROR: in 'crossbars.f.ports', at least one subordinate port must be provided",
                 "tests/specinvalid/crossbars_err.yml:55:9: ERROR: in 'crossbars.f.ports.fa', unknown field 'protocol', allowed ones are ['role']",
@@ -600,7 +603,7 @@ class TestYaml:
             [
                 "tests/specinvalid/hints_nested.yml:33:3: ERROR: in 'address_map.b', 'base' is a required property",
                 "tests/specinvalid/hints_nested.yml:35:5: ERROR: in 'address_map.b', unknown field 'bse', did you mean 'base'?, allowed ones are ['base', 'from', 'size', 'to']",
-                "tests/specinvalid/hints_nested.yml:21:5: ERROR: in 'crossbars.main', unknown field 'clocks', did you mean 'clock'?, allowed ones are ['clock', 'ports', 'xbar_latency', 'xbar_max_manager_transactions', 'xbar_max_subordinate_transactions']",
+                "tests/specinvalid/hints_nested.yml:21:5: ERROR: in 'crossbars.main', unknown field 'clocks', did you mean 'clock'?, allowed ones are ['clock', 'ports', 'xbar_fall_through', 'xbar_latency', 'xbar_max_manager_transactions', 'xbar_max_subordinate_transactions']",
                 "tests/specinvalid/hints_nested.yml:25:7: ERROR: in 'crossbars.main.ports.b', 'role' is a required property",
                 "tests/specinvalid/hints_nested.yml:26:9: ERROR: in 'crossbars.main.ports.b', unknown field 'rol', did you mean 'role'?, allowed ones are ['role']",
                 "tests/specinvalid/hints_nested.yml:15:5: ERROR: in 'ports.a', unknown field 'datawidth', did you mean 'data_width'?, allowed ones are ['clock', 'data_width', 'protocol', 'role']",

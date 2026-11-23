@@ -87,10 +87,20 @@ class TestTopwrapBackend:
         near = (tmp_path / "src" / "axi_crossbar_near.sv").read_text()
         far = (tmp_path / "src" / "axi_crossbar_far.sv").read_text()
         # from default, the rest keeps the omnibus-gen defaults
-        for line in ("NO_LATENCY,", "MaxMstTrans:        2,", "MaxSlvTrans:        6,"):
+        for line in (
+            "NO_LATENCY,",
+            "MaxMstTrans:        2,",
+            "MaxSlvTrans:        6,",
+            "FallThrough:        1'b0,",
+        ):
             assert line in near
         # overridden in the crossbar
-        for line in ("CUT_ALL_PORTS,", "MaxMstTrans:        2,", "MaxSlvTrans:        3,"):
+        for line in (
+            "CUT_ALL_PORTS,",
+            "MaxMstTrans:        2,",
+            "MaxSlvTrans:        3,",
+            "FallThrough:        1'b1,",
+        ):
             assert line in far
 
     def test_asoca(self):

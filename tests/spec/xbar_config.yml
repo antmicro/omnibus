@@ -30,6 +30,7 @@ crossbars:
   far:
     xbar_latency: all_ports
     xbar_max_subordinate_transactions: 3
+    xbar_fall_through: true
     ports:
       up:
         role: subordinate

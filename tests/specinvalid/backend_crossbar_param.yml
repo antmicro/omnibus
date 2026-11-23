@@ -12,6 +12,7 @@ default:
   xbar_latency: fast
   xbar_max_manager_transactions: 0
   xbar_max_subordinate_transactions: 0
+  xbar_fall_through: yes
 
 ports:
   a:
@@ -24,6 +25,7 @@ crossbars:
     xbar_latency: fast
     xbar_max_manager_transactions: 0
     xbar_max_subordinate_transactions: 0
+    xbar_fall_through: yes
     ports:
       a:
         role: "subordinate"
