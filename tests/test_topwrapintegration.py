@@ -18,3 +18,10 @@ class TestTopwarpIntegration:
             shell=True,
             executable="/bin/bash",
         )
+
+    def test_lite(self):
+        assert 0 == subprocess.call(
+            "tests/generate.sh LiteInterconnect examples/lite.yml",
+            shell=True,
+            executable="/bin/bash",
+        )

@@ -38,6 +38,8 @@ lint_off -rule UNOPTFLAT -file "*axi_pr_axi_ahb.sv*"
 //constant provided by pulp platform
 lint_off -rule WIDTHEXPAND -file "omnibus/third_party/axi/src/axi_multicut.sv*" -contents "*" -match "*NoCuts*"
 lint_off -rule WIDTHEXPAND -file "omnibus/third_party/axi/src/axi_burst_splitter_gran.sv*" -contents "*" -match "*cnt_delta*"
+//strobes shifted into the wider manager port, the result is as wide as it
+lint_off -rule WIDTHEXPAND -file "omnibus/third_party/axi/src/axi_lite_dw_converter.sv*" -contents "*" -match "*w_sel * AxiSlvPortStrbWidth*"
 lint_off -rule WIDTHEXPAND -file "omnibus/third_party/axi/src/axi_err_slv.sv*" -contents "*" -match "*RespData*"
 
 //seems irrelevant

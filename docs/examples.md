@@ -448,3 +448,78 @@ address_map:
 ### Command
 `omnibus examples/butterfly.yml -g`
 
+## AXI4-Lite interconnect
+
+This example builds the interconnect on AXI4-Lite.
+`default.protocol` sets the protocol of the crossbar, so the ports of other protocols, the AXI4 DMA and DRAM and the APB UART, get protocol converters.
+The data width and clock converters next to the crossbar are AXI4-Lite as well, while the one of the DMA converts on the AXI4 side, before its protocol converter.
+The `xbar_` parameters give the smallest crossbar, which suits managers with one transaction in flight at a time.
+
+![](./images/lite_graph_protocol.png)
+
+### Specification
+```yaml
+desc_version: 1.0
+
+name: LiteInterconnect
+version: "1.0"
+
+default:
+  data_width: 32
+  clock: clk
+  # the crossbar is AXI4-Lite, ports of other protocols get protocol converters
+  protocol: AXI4Lite
+  # the smallest crossbar, for managers with one transaction in flight at a time
+  xbar_latency: none
+  xbar_max_manager_transactions: 1
+  xbar_max_subordinate_transactions: 1
+  xbar_fall_through: true
+
+clocks:
+  clk:
+    frequency: 100MHz
+  clk_slow:
+    frequency: 25MHz
+
+ports:
+  cpu:
+    role: "subordinate"
+  dma:
+    role: "subordinate"
+    protocol: AXI4
+    data_width: 64
+  sram:
+    role: "manager"
+  dram:
+    role: "manager"
+    protocol: AXI4
+    data_width: 64
+  timer:
+    role: "manager"
+    clock: clk_slow
+  uart:
+    role: "manager"
+    protocol: APB
+    clock: clk_slow
+
+address_map:
+  sram:
+    to: sram
+    base: 0x0000_0000
+    size: 0x0001_0000
+  dram:
+    to: dram
+    base: 0x8000_0000
+    size: 0x1000_0000
+  timer:
+    to: timer
+    base: 0x1000_0000
+    size: 0x0000_1000
+  uart:
+    to: uart
+    base: 0x1000_1000
+    size: 0x0000_1000
+```
+
+### Command
+`omnibus examples/lite.yml -g --colorby protocol`
