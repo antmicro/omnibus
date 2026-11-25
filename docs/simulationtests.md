@@ -1,7 +1,7 @@
 # Simulation Tests
 
 `tests/sim` holds simulation tests of the RTL that Omnibus generates.
-Each specification in `tests/sim/specs/` is turned into SystemVerilog, compiled with [Verilator](https://verilator.org), and exercised by [cocotb](https://www.cocotb.org/) 2.0 tests using [cocotbext-axi](https://github.com/alexforencich/cocotbext-axi) managers and memories, and a [cocotb-ahb](https://github.com/antmicro/cocotb-ahb) memory for AHB3 ports.
+Each specification in `tests/sim/specs/` is turned into SystemVerilog, compiled with [Verilator](https://verilator.org), and exercised by [cocotb](https://www.cocotb.org/) 2.1.0 tests using [cocotbext-axi](https://github.com/alexforencich/cocotbext-axi) managers and memories, and a [cocotb-ahb](https://github.com/antmicro/cocotb-ahb) memory for AHB3 ports.
 
 The bridge `axi_prconv_axi_ahb` also has UVM tests, with the AXI4 and AHB AVIPs on Verilator; see [uvmtests.md](uvmtests.md).
 
@@ -320,7 +320,7 @@ A new tier is a module in `tiers/`, plus its name in `TIERS` in `harness/__init_
 
 ## Notes for reviewers
 
-- **Deprecation warnings.** cocotbext-axi uses APIs that cocotb 2.0 deprecates; the `py.warnings` lines in `sim.log` come from there.
+- **Deprecation warnings.** cocotbext-axi uses APIs that cocotb 2.1.0 deprecates; the `py.warnings` lines in `sim.log` come from there.
 - **Known issue: builds with and without `--sim-waves` evict each other.** Removing a specification's older builds also removes its build of the other kind, so alternating between the two rebuilds every time.
 - **Not covered yet.** The rest of tier 2 (window edges, exclusive accesses, protocol violations), bursts, concurrent traffic and performance, planned as further tiers.
 

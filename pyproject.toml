@@ -22,7 +22,7 @@ test = [
 # simulation tests in tests/sim; they also need Verilator
 sim = [
     "pytest",
-    "cocotb==2.0.1",
+    "cocotb==2.1.0",
     "cocotbext-axi @ git+https://github.com/antmicro/cocotbext-axi@allow-assert-suppress",
     "cocotb-ahb @ git+https://github.com/antmicro/cocotb-ahb@b9fb4abffd2531ec07be8edd30a08db18697b47e"]
 

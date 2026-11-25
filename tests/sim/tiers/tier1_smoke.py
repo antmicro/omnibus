@@ -13,6 +13,7 @@ import random
 import cocotb
 from cocotbext.axi import AxiResp
 from harness.env import IcEnv
+import pytest
 
 
 def word_bytes(env, manager: str) -> int:
@@ -114,6 +115,8 @@ async def shared_visibility(dut):
     env = IcEnv(dut)
     await env.start()
     if len(env.managers) < 2:
+        env.finish()
+        pytest.skip("Shared visibility require at least 2 managers to be present")
         return
     for w in env.model.windows:
         if w.target in env.model.unsupported:
@@ -133,4 +136,60 @@ async def shared_visibility(dut):
             assert rd.data == data, (
                 f"{reader} read {rd.data.hex()} at {w.base:#x}, {writer} wrote {data.hex()}"
             )
+    env.finish()
+
+@cocotb.test()
+async def simultaneous_operations(dut):
+    """
+    Issuing writes and reads from many managers at once (writes and reads separately)
+
+    If an interconnect forces use of the same connection (like int_4_to_1_to_4)
+    then also checks whether interleaved responses work
+    """
+    env = IcEnv(dut)
+    await env.start()
+    if len(env.managers) < 2:
+        env.finish()
+        pytest.skip("Simultaneous operations require at least 2 managers to be present")
+        return
+
+    addresses = []
+    expected = []
+    events = []
+    for manager, m in env.managers.items():
+        n = word_bytes(env, manager)
+        for w in env.model.testable_windows(manager):
+            if w.size < 16:
+                continue
+            if w.base in addresses:
+                continue
+            addresses.append(w.base)
+
+            val = random.randbytes(16)
+            expected.append(val)
+            events.append(m.init_write(w.base, val, size=0))
+            break
+
+    for event in events:
+        await event.wait()
+        assert event.data.resp == AxiResp.OKAY
+
+    addresses = []
+    events = []
+    for manager, m in env.managers.items():
+        n = word_bytes(env, manager)
+        for w in env.model.testable_windows(manager):
+            if w.size < 16:
+                continue
+            if w.base in addresses:
+                continue
+            addresses.append(w.base)
+
+            events.append(m.init_read(w.base, 16, size=0))
+            break
+
+    for event, expect in zip(events, expected):
+        await event.wait()
+        assert event.data.resp == AxiResp.OKAY
+        assert expect == event.data.data
     env.finish()

@@ -1,7 +1,7 @@
 # Simulation tests
 
 Generates interconnects from the specs in `specs/`, simulates them with Verilator
-and [cocotb](https://www.cocotb.org/) 2.0, and checks them with
+and [cocotb](https://www.cocotb.org/) 2.1.0, and checks them with
 [cocotbext-axi](https://github.com/alexforencich/cocotbext-axi) managers and memories.
 
 ```

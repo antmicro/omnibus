@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Antmicro
+# SPDX-License-Identifier: Apache-2.0
+
+# 4 managers, 4 memories, all trying to use the same connection in the middle
+desc_version: 1.0
+name: int_4_to_1_to_4
+default:
+  data_width: 64
+  clock: clk
+  frequency: 100MHz
+  protocol: axi4
+crossbars:
+  first:
+    ports:
+      i0:
+        role: subordinate
+      i1:
+        role: subordinate
+      i2:
+        role: subordinate
+      i3:
+        role: subordinate
+      o0:
+        role: manager
+  second:
+    ports:
+      i0:
+        role: subordinate
+      o0:
+        role: manager
+      o1:
+        role: manager
+      o2:
+        role: manager
+      o3:
+        role: manager
+connections:
+  "cpu0 -> first.i0":
+  "cpu1 -> first.i1":
+  "cpu2 -> first.i2":
+  "cpu3 -> first.i3":
+  "first.o0 -> second.i0":
+  "second.o0 -> mem0":
+  "second.o1 -> mem1":
+  "second.o2 -> mem2":
+  "second.o3 -> mem3":
+
+ports:
+  cpu0:
+    role: subordinate
+  cpu1:
+    role: subordinate
+  cpu2:
+    role: subordinate
+  cpu3:
+    role: subordinate
+  mem0:
+    role: manager
+  mem1:
+    role: manager
+  mem2:
+    role: manager
+  mem3:
+    role: manager
+address_map:
+  mem0:
+    to: mem0
+    base: 0x1000_0000
+    size: 0x1000_0000
+  mem1:
+    to: mem1
+    base: 0x2000_0000
+    size: 0x1000_0000
+  mem2:
+    to: mem2
+    base: 0x3000_0000
+    size: 0x1000_0000
+  mem3:
+    to: mem3
+    base: 0x4000_0000
+    size: 0x1000_0000
