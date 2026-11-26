@@ -123,7 +123,7 @@ tests/sim/.build/<spec>-<hash>[-waves]/
 |-- generate.log                   commands of steps 2-4 and their output
 |-- topwrap.yaml                   step 2: Topwrap config, repositories `repo` and `interfaces`
 |-- out/                           step 2, omnibus:
-|   |-- src/*.sv                   RTL: crossbars (from omnibus-gen),
+|   |-- src/*.sv                   RTL: crossbars (from omnibus.gen),
 |   |                              converter and register slice wrappers
 |   |-- <name>.yml                 Topwrap design of the interconnect
 |   |-- <name>.f                   filelist of the RTL in src/ to compile

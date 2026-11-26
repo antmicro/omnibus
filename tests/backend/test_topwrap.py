@@ -88,7 +88,7 @@ class TestTopwrapBackend:
 
         near = (tmp_path / "src" / "axi_crossbar_near.sv").read_text()
         far = (tmp_path / "src" / "axi_crossbar_far.sv").read_text()
-        # from default, the rest keeps the omnibus-gen defaults
+        # from default, the rest keeps the generator defaults
         for line in (
             "NO_LATENCY,",
             "MaxMstTrans:        2,",

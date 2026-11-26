@@ -8,7 +8,7 @@ import jinja2
 from . import protocols
 
 env = jinja2.Environment(
-    loader=jinja2.PackageLoader("omnibus_gen"),
+    loader=jinja2.PackageLoader("omnibus.gen"),
     trim_blocks=True,
     lstrip_blocks=True,
     keep_trailing_newline=True,

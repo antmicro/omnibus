@@ -16,7 +16,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import omnibus_gen
 import topwrap
 from cocotb_tools.runner import get_runner
 
@@ -77,8 +76,9 @@ def _cache_key(spec: Path) -> str:
     """Everything a build depends on: the spec, the generators and this harness."""
     digest = hashlib.sha256(spec.read_bytes())
     _tree_digest(digest, Path(topwrap.__file__).parent, ("*.py", "*.yaml", "*.j2"))
-    _tree_digest(digest, Path(omnibus.__file__).parent, ("*.py", "*.sv", "*.yml"))
-    _tree_digest(digest, Path(omnibus_gen.__file__).parent, ("*.py", "*.j2"))
+    _tree_digest(
+        digest, Path(omnibus.__file__).parent, ("*.py", "*.sv", "*.yml", "*.j2")
+    )
     digest.update(Path(__file__).read_bytes())
     digest.update(PULP_FILELIST.read_bytes())
     return digest.hexdigest()[:16]

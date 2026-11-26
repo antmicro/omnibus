@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from omnibus_gen import generate_crossbar
+from omnibus.gen import generate_crossbar
 
 GOLDEN = Path(__file__).parent / "golden"
 

@@ -1426,6 +1426,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "graphviz" },
+    { name = "jinja2" },
     { name = "jsonschema" },
     { name = "pyyaml" },
     { name = "ruamel-yaml" },
@@ -1450,6 +1451,7 @@ requires-dist = [
     { name = "cocotb-ahb", marker = "extra == 'sim'", git = "https://github.com/antmicro/cocotb-ahb?rev=b9fb4abffd2531ec07be8edd30a08db18697b47e" },
     { name = "cocotbext-axi", marker = "extra == 'sim'", git = "https://github.com/antmicro/cocotbext-axi?rev=allow-assert-suppress" },
     { name = "graphviz" },
+    { name = "jinja2" },
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pytest", marker = "extra == 'sim'" },
     { name = "pytest", marker = "extra == 'test'" },

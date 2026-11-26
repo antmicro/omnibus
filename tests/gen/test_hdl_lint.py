@@ -1,24 +1,20 @@
 # Copyright (c) 2026 Antmicro
 # SPDX-License-Identifier: Apache-2.0
 
-# Lints the generated modules against the pulp sources, found in $OMNIBUS_GEN_PULP
-# (a directory with the axi, common_cells and tech_cells_generic repositories)
+# Lints the generated modules against the pulp sources from the omnibus/third_party submodules
 
-import os
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from omnibus_gen import WRAPPERS, generate_crossbar, generate_wrapper
+import omnibus
+from omnibus.gen import WRAPPERS, generate_crossbar, generate_wrapper
 
-PULP = Path(os.environ.get("OMNIBUS_GEN_PULP", "/nonexistent"))
+PULP = Path(omnibus.__file__).parent / "third_party"
 
-pytestmark = pytest.mark.skipif(
-    not PULP.is_dir() or not shutil.which("verilator"),
-    reason="needs verilator and the pulp sources in $OMNIBUS_GEN_PULP",
-)
+pytestmark = pytest.mark.skipif(not shutil.which("verilator"), reason="needs verilator")
 
 MANAGERS = {"s0": [(0x0, 0x1000), (0x3000, 0x1000)], "s1": [(0x1000, 0x2000)]}
 
