@@ -96,7 +96,11 @@ For the allowed set of values, see the corresponding fields in other sections.
 * - `frequency`
   - frequency to be used by clocks
 * - `protocol`
-  - bus protocol of interconnect ports, and of all crossbars: ports of other protocols get protocol converters. When unset, each crossbar takes the protocol of the ports reaching it
+  - bus protocol of interconnect ports, and of all crossbars: ports of other protocols get protocol converters.
+    When unset, each crossbar takes the protocol of the first port reaching it: the nearest one, the first declared one if several are equally near.
+    Ports of other protocols reaching it get protocol converters, so declaring an AXI4-Lite port first turns a crossbar of otherwise AXI4 ports into an AXI4-Lite one.
+    Interconnect manager ports reach no crossbar, as their connections are protocol barriers by default (see [Connections](#connections)).
+    The `topwrap_pulpplatform` backend supports only AXI4 and AXI4-Lite crossbars, so a crossbar first reached by an APB3 or AHB3 port is an error.
 :::
 
 #### Backend Specific
