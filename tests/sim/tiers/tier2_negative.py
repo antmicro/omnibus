@@ -353,6 +353,7 @@ async def length_too_high(dut):
             base = window.base
 
             for burst_type, name in [(AxiBurstType.FIXED, "fixed"), (AxiBurstType.WRAP, "wrap")]:
+                # splitting into single beats, e.g. towards AXI4-Lite, takes ~4.5 us through a CDC
                 length = 32
                 size = 0
                 try:
@@ -362,7 +363,7 @@ async def length_too_high(dut):
                         awid=random_id(env, port, "aw"),
                         size=size,
                         burst=burst_type
-                    ), 2, "us")
+                    ), 20, "us")
                 except SimTimeoutError:
                     raise AssertionError(f"burst type {name} hung at write")
 
@@ -373,7 +374,7 @@ async def length_too_high(dut):
                         arid=random_id(env, port, "ar"),
                         size=size,
                         burst=burst_type
-                    ), 2, "us")
+                    ), 20, "us")
                 except SimTimeoutError:
                     raise AssertionError(f"burst type {name} hung at read")
 
