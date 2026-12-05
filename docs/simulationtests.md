@@ -58,7 +58,9 @@ Two kinds of tests are involved, and it helps to keep them apart:
 - **pytest tests**, in `test_sim.py`, which is what `pytest` collects and reports:
   - `test_build[<spec>]` generates and builds one specification;
   - `test_tier[<spec>-<tier>]` runs one tier module against one build.
-- **cocotb tests**, the `@cocotb.test()` functions in `tiers/*.py`. They run inside the simulator. One `test_tier` runs all cocotb tests of its tier module in a single simulator process, and fails if any of them fails.
+- **cocotb tests**, the `@cocotb.test()` functions in `tiers/*.py`.
+  They run inside the simulator.
+  One `test_tier` runs all cocotb tests of its tier module in a single simulator process, and fails if any of them fails.
 
 ## How a test run works
 
@@ -157,13 +159,17 @@ That is also why the generated filelist is passed as sources and not with `-F`: 
 
 Other options:
 - The `+incdir+` and `+define+` lines of the pulp filelist, including `COMMON_CELLS_NO_DEPRECATED_WARNINGS`, which silences a deprecation `$warning` in `common_cells`.
-- `-Wno-fatal -Wno-lint -Wno-style`: warnings don't fail the build. Linting is the job of `tests/generate.sh`.
-- `--x-assign unique --x-initial unique`: Verilator has no X state. These randomize what would be X, so an undriven signal shows up as a wrong value instead of a quiet 0.
-- A 1 ns / 1 ps timescale. The top-level module is the specification's `name`.
+- `-Wno-fatal -Wno-lint -Wno-style`: warnings don't fail the build.
+  Linting is the job of `tests/generate.sh`.
+- `--x-assign unique --x-initial unique`: Verilator has no X state.
+  These randomize what would be X, so an undriven signal shows up as a wrong value instead of a quiet 0.
+- A 1 ns / 1 ps timescale.
+  The top-level module is the specification's `name`.
 
 ### The build cache
 
-A build is reused as long as its inputs are unchanged. The directory name carries a hash (`_cache_key()`) of:
+A build is reused as long as its inputs are unchanged.
+The directory name carries a hash (`_cache_key()`) of:
 - the specification;
 - the installed `topwrap` package (`*.py`, `*.yaml`, `*.j2`);
 - the `omnibus` package (`*.py`, `*.sv`, `*.yml`, including the `.sv` files of the pulp submodules);
@@ -179,9 +185,12 @@ To force a rebuild, delete the build directory.
 
 `test_tier` calls cocotb's `runner.test()`, which starts the simulator binary once per specification and tier.
 It runs with `run/<tier>/` as its working directory, and with:
-- `TOPWRAP_SIM_SPEC`: the specification's path. The test bench reads it to know what it's testing.
-- The pytest process's `sys.path` as `PYTHONPATH`, which cocotb's runner passes on. `conftest.py` puts `tests/sim` and `tests/sim/tiers` on it, so the simulator's Python can import the tier module and `harness`.
-- The rest of the environment. That's why `COCOTB_TEST_FILTER` and `COCOTB_RANDOM_SEED` work from the command line.
+- `TOPWRAP_SIM_SPEC`: the specification's path.
+  The test bench reads it to know what it's testing.
+- The pytest process's `sys.path` as `PYTHONPATH`, which cocotb's runner passes on.
+  `conftest.py` puts `tests/sim` and `tests/sim/tiers` on it, so the simulator's Python can import the tier module and `harness`.
+- The rest of the environment.
+  That's why `COCOTB_TEST_FILTER` and `COCOTB_RANDOM_SEED` work from the command line.
 
 cocotb runs the tier module's tests one after another in the same simulation.
 Each test builds its own test bench (`IcEnv`) and resets the DUT, and cocotb stops the tasks a test started (clocks, models, checkers) when it ends.
@@ -227,13 +236,16 @@ A window with no `from` is reachable from every manager.
 - **Clocks:** one per specification clock, from its frequency (100 MHz if `n/a`), with the period rounded to an even number of picoseconds as cocotb's `Clock` requires.
 - **Resets:** `start()` holds every reset low for `RESET_CYCLES` cycles of the slowest clock, then releases them in random order.
 - **Managers and memories:** one `AxiMaster` per manager port, one memory per memory port (see [The DUT's interface](#the-duts-interface)).
-  - Memories have size `2**addr_width` and are sparse, so they answer at the absolute addresses the interconnect passes through at no cost. cocotbext-axi's default size of 2**64 doesn't work: it overflows Python's `len()`.
+  - Memories have size `2**addr_width` and are sparse, so they answer at the absolute addresses the interconnect passes through at no cost.
+    cocotbext-axi's default size of 2**64 doesn't work: it overflows Python's `len()`.
 - **Protocol checker:** one per port: `AxiChecker`, `ApbChecker` or `AhbChecker`, by the port's protocol.
 - **Logging:** cocotbext-axi logs every transaction at INFO, so its loggers are raised to WARNING.
 - **Timeouts:** every bus operation goes through `op()`, which fails the test after `OP_TIMEOUT_CYCLES` cycles of the slowest clock instead of hanging on a deadlock.
 
-A memory accepts any address, so writing a value and reading it back over the same path can't tell a misrouted access from a correct one. Two checks close that gap:
-- `prime(address, length)` fills that range in *every* memory with bytes unique to the memory (`tag()`). A read that lands in the wrong memory, or at the wrong offset, returns the wrong bytes.
+A memory accepts any address, so writing a value and reading it back over the same path can't tell a misrouted access from a correct one.
+Two checks close that gap:
+- `prime(address, length)` fills that range in *every* memory with bytes unique to the memory (`tag()`).
+  A read that lands in the wrong memory, or at the wrong offset, returns the wrong bytes.
 - `check_write()` inspects the memories directly after a write, without going through the bus: the target must hold the data, and every other memory must still hold its tags.
 
 `finish()`, called at the end of a cocotb test, fails the test on any protocol violation any checker has seen.
@@ -246,9 +258,11 @@ A memory accepts any address, so writing a value and reading it back over the sa
 - R bursts have ARLEN+1 beats, with RLAST on the last, per ID (AXI4);
 - every B and R response has an outstanding request with its ID.
 
-Its state is cleared while the port's reset is asserted. The first 20 violations of a port are kept, with their simulation time, for `finish()` to report.
+Its state is cleared while the port's reset is asserted.
+The first 20 violations of a port are kept, with their simulation time, for `finish()` to report.
 
-`AhbChecker` in `harness/ahbchecker.py` samples one AHB manager port on every rising edge of its clock. It checks the DUT's address phase and the responses it gets:
+`AhbChecker` in `harness/ahbchecker.py` samples one AHB manager port on every rising edge of its clock.
+It checks the DUT's address phase and the responses it gets:
 - an address aligned to HSIZE, with the transfer within the data bus;
 - an address phase that stays unchanged while HREADY is low (an ERROR response may cancel it);
 - SEQ and BUSY only inside a burst, at the address the burst continues with;
@@ -256,7 +270,9 @@ Its state is cleared while the port's reset is asserted. The first 20 violations
 - fixed-length bursts completed (unless an ERROR cancelled them), and no burst ending with BUSY;
 - no transfer after the second cycle of an ERROR response.
 
-It also records the accepted NONSEQ and SEQ address phases (`xfers`) and the BUSY cycles (`busy`), for tests that look at how a burst was split. Its state is cleared while the port's reset is asserted. The first 20 violations of a port are kept, with their simulation time, for `finish()` to report.
+It also records the accepted NONSEQ and SEQ address phases (`xfers`) and the BUSY cycles (`busy`), for tests that look at how a burst was split.
+Its state is cleared while the port's reset is asserted.
+The first 20 violations of a port are kept, with their simulation time, for `finish()` to report.
 
 ## Tiers
 
@@ -286,14 +302,18 @@ Each Tier 1 access is checked three ways: the response code, the data read back,
 Tier 2 collects accesses the interconnect has to refuse.
 An AXI4 manager entering crossbars of another protocol, set by `default.protocol`, gets SLVERR instead of DECERR on writes: pulp's `axi_to_axi_lite` merges the write responses of a burst into one.
 The gaps come from `SpecModel.gaps()`, the address ranges no window covers; the access never reaches a target, so a leaked write shows as changed tags and a leaked read as an OKAY response.
-A gap smaller than a bus word is accessed with narrower beats, so no gap is skipped; `specs/small_gaps.yml` has gaps of 4 bytes and 1 byte for this. A specification has to leave a gap, and in `mixed_legal_and_unmapped` every manager needs a legal range to read and to write as well: the test fails otherwise, instead of testing nothing. Given that, every reader and writer issues both kinds of access.
+A gap smaller than a bus word is accessed with narrower beats, so no gap is skipped; `specs/small_gaps.yml` has gaps of 4 bytes and 1 byte for this.
+A specification has to leave a gap, and in `mixed_legal_and_unmapped` every manager needs a legal range to read and to write as well: the test fails otherwise, instead of testing nothing.
+Given that, every reader and writer issues both kinds of access.
 In `mixed_legal_and_unmapped`, reads use the lower half of a window, which nothing writes, and each manager writes only to its own part of the upper half, so the data checks hold with all managers running at once.
 
 ## Known failures and guards
 
 Two tables in `test_sim.py` keep the suite honest:
-- **`EXPECTED_MODULES`** lists the modules a specification's generated RTL must contain, e.g. `axi_cdc_wrapper` for `cdc`. `test_build` fails if one is missing, so a specification can't silently stop exercising the component it's in the corpus for.
-- **`XFAIL`** lists known failures by (specification, tier) or (specification, `"build"`), with the reason. They're marked `xfail(strict=True)`: pytest reports them as `XFAIL` without failing the run, and if one starts passing it's reported as `XPASS(strict)` and fails, so the entry gets removed together with the fix.
+- **`EXPECTED_MODULES`** lists the modules a specification's generated RTL must contain, e.g. `axi_cdc_wrapper` for `cdc`.
+  `test_build` fails if one is missing, so a specification can't silently stop exercising the component it's in the corpus for.
+- **`XFAIL`** lists known failures by (specification, tier) or (specification, `"build"`), with the reason.
+  They're marked `xfail(strict=True)`: pytest reports them as `XFAIL` without failing the run, and if one starts passing it's reported as `XPASS(strict)` and fails, so the entry gets removed together with the fix.
 
 Expected failures and skipped tests don't fail the run, but `pytest -rxXs` lists them in its summary.
 An expected failure accepts any failure of its test, not only the one its reason describes.
@@ -302,7 +322,8 @@ An expected failure accepts any failure of its test, not only the one its reason
 
 ### Adding a specification
 
-Add a `.yml` to `tests/sim/specs/`; `pytest` picks it up. If it's there to exercise a specific component, add the component's module name to `EXPECTED_MODULES`.
+Add a `.yml` to `tests/sim/specs/`; `pytest` picks it up.
+If it's there to exercise a specific component, add the component's module name to `EXPECTED_MODULES`.
 
 ### Adding a cocotb test or a tier
 
@@ -313,9 +334,11 @@ A new tier is a module in `tiers/`, plus its name in `TIERS` in `harness/__init_
 
 ### Debugging a failure
 
-- **Logs.** The pytest failure names the log: `run/<tier>/sim.log` in the specification's build directory. Build problems are in `generate.log` (generation) and `build.log` (Verilator).
+- **Logs.** The pytest failure names the log: `run/<tier>/sim.log` in the specification's build directory.
+  Build problems are in `generate.log` (generation) and `build.log` (Verilator).
 - **Narrowing down.** Select one specification and tier with `-k "<spec> and <tier>"`, and one cocotb test with `COCOTB_TEST_FILTER=<test name>`.
-- **Reproducing random data.** `sim.log` starts with `Seeding Python random module with <seed>`; `COCOTB_RANDOM_SEED=<seed>` repeats that run. The bridge tests take one seed per pytest run: it is printed in the pytest header (`sim seed: <seed>`), stored as the `seed` property of every test in the JUnit report and repeated in the message of a failure, and `--sim-seed <seed>` reuses it.
+- **Reproducing random data.** `sim.log` starts with `Seeding Python random module with <seed>`; `COCOTB_RANDOM_SEED=<seed>` repeats that run.
+  The bridge tests take one seed per pytest run: it is printed in the pytest header (`sim seed: <seed>`), stored as the `seed` property of every test in the JUnit report and repeated in the message of a failure, and `--sim-seed <seed>` reuses it.
 - **Waveforms.** `--sim-waves` builds a separate simulator with tracing (a `-waves` build directory) and writes `run/<tier>/dump.fst`.
 - **Generation by hand.** The commands in `generate.log` can be re-run in the build directory.
 
@@ -343,4 +366,5 @@ The tests cover:
 - BUSY while the R channel is blocked (`busy`), and the cycle counts of 16-beat bursts with no wait states (`throughput`; reads need `FifoDepth` 3 for one beat per cycle);
 - AHB errors (`ahb_error`): no further AHB transfers after the error, SLVERR on the remaining read beats and on the B of a write.
 
-The AHB side is watched by an `AhbChecker` (see [Protocol checkers](#protocol-checkers)). `ahb_bursts` and `busy` also look at the address phases and BUSY cycles it records, and `Bench.finish()` fails a test on its violations.
+The AHB side is watched by an `AhbChecker` (see [Protocol checkers](#protocol-checkers)).
+`ahb_bursts` and `busy` also look at the address phases and BUSY cycles it records, and `Bench.finish()` fails a test on its violations.
