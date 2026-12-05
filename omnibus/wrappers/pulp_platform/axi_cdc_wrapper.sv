@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Antmicro
 // SPDX-License-Identifier: Apache-2.0
 
+`include "axi/typedef.svh"
+
 module axi_cdc_wrapper #(
     parameter int unsigned AxiDataWidth        = 8    , // Data width of the ports
     parameter int unsigned AxiAddrWidth        = 32   , // Address width

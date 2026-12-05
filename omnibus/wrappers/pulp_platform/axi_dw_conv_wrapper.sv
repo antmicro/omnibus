@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Antmicro
 // SPDX-License-Identifier: Apache-2.0
 
+`include "axi/typedef.svh"
+
 module axi_dw_conv_wrapper #(
     parameter int unsigned AxiMaxReads         = 1    , // Number of outstanding reads
     parameter int unsigned AxiSrcPortDataWidth = 8    , // Data width of the slv port

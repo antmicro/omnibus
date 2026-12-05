@@ -136,7 +136,6 @@ def build(spec: Path, work_dir: Path = DEFAULT_WORK_DIR, waves: bool = False) ->
     pulp_sources, pulp_includes, pulp_options = _filelist(PULP_FILELIST, REPO_ROOT)
     generated, _, _ = _filelist(out / "out" / f"{model.name}.f", out / "out")
     get_runner("verilator").build(
-        # pulp first: the generated RTL relies on macros leaking from axi/typedef.svh
         sources=[*pulp_sources, *generated, out / "build" / "src" / f"{model.name}.sv"],
         includes=pulp_includes,
         build_args=[

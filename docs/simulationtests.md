@@ -154,9 +154,6 @@ The Verilator build compiles:
 2. the generated RTL listed in `out/<name>.f`;
 3. the top level `build/src/<name>.sv`.
 
-The order matters, as the generated wrappers use the `axi/typedef.svh` macros without including the file and get them from the pulp files compiled before them.
-That is also why the generated filelist is passed as sources and not with `-F`: cocotb's runner puts build arguments before the sources.
-
 Other options:
 - The `+incdir+` and `+define+` lines of the pulp filelist, including `COMMON_CELLS_NO_DEPRECATED_WARNINGS`, which silences a deprecation `$warning` in `common_cells`.
 - `-Wno-fatal -Wno-lint -Wno-style`: warnings don't fail the build.

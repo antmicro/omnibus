@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Antmicro
 // SPDX-License-Identifier: Apache-2.0
 
+`include "axi/typedef.svh"
+
 module axi_prconv_axi_apb #(
       /// AXI bus parameters
       parameter int unsigned AxiAddrWidth    = 32,

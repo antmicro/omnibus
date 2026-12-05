@@ -85,8 +85,6 @@ def test_lint(tmp_path, module, sv, params):
             f"{PULP}/axi/src/axi_pkg.sv",
             f"{PULP}/common_cells/src/cc_pkg.sv",
             f"{PULP}/common_cells/src/deprecated/cf_math_pkg.sv",
-            # the generated modules use its macros without including it
-            f"{PULP}/axi/include/axi/typedef.svh",
             # holds more than one module, so it is not found by its name
             f"{PULP}/common_cells/src/cc_cdc_fifo_gray.sv",
             "-y",
