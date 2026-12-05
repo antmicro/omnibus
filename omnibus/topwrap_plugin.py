@@ -18,13 +18,14 @@ are checked against the generated interconnect.
 
 import contextlib
 import importlib.metadata
+import io
 import logging
 import shutil
 import tempfile
 from importlib import resources
 from pathlib import Path
 
-import yaml
+import ruamel.yaml
 from topwrap.backend.yaml.common.interface_schema import InterfaceDefinitionDescription
 from topwrap.cli import load_interfaces_from_repos
 from topwrap.frontend.frontend import FrontendApproach
@@ -110,11 +111,14 @@ class OmnibusPlugin(BasePlugin):
             infer_interfaces_from_module(mod, interfaces)
 
         # refer to the modules parsed above instead of the IP core files the backend points to
-        tree = yaml.safe_load((outdir / f"{ic.name}.yml").read_text())
+        yaml = ruamel.yaml.YAML()
+        tree = yaml.load(outdir / f"{ic.name}.yml")
         ids = {mod.id.name: str(mod.id) for mod in modules}
         for ip in tree["ips"].values():
             ip["core"] = ids[Path(ip.pop("file")).parent.name]
-        design, _ = DesignDescriptionFrontend(modules).parse_str(yaml.safe_dump(tree))
+        stream = io.StringIO()
+        yaml.dump(tree, stream)
+        design, _ = DesignDescriptionFrontend(modules).parse_str(stream.getvalue())
 
         vlnv = f"antmicro.com:omnibus:{ic.name}:{ic.version}"
         self.generated[id(design.parent)] = (design.parent, name, outdir, vlnv)
@@ -211,9 +215,9 @@ class OmnibusPlugin(BasePlugin):
                 },
                 "targets": {"default": {"filesets": ["rtl"]}},
             }
-            (core_dir / f"{vlnv.split(':')[2]}.core").write_text(
-                "CAPI=2:\n" + yaml.safe_dump(core, sort_keys=False)
-            )
+            with open(core_dir / f"{vlnv.split(':')[2]}.core", "w") as f:
+                f.write("CAPI=2:\n")
+                ruamel.yaml.YAML().dump(core, f)
 
         common = []
         for _, name, outdir, vlnv in self.generated.values():

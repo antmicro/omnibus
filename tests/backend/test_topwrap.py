@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 
-import yaml
+import ruamel.yaml
 
 from omnibus import InterconnectBuilder
 
@@ -126,7 +126,7 @@ class TestTopwrapBackend:
             assert f"module {name} " in (src / f"{name}.sv").read_text()
         assert os.path.isfile(tmp_path / "interfaces" / "interfaces" / "apb.yml")
 
-        tree = yaml.safe_load((tmp_path / "lite_xbar.yml").read_text())
+        tree = ruamel.yaml.YAML(typ="safe").load(tmp_path / "lite_xbar.yml")
         ports = tree["connections"]["ports"]
         params = {name: ip["parameters"] for name, ip in tree["ips"].items()}
         assert ports["cdc_main_slow_clk_to_slow_clk_slow"] == {

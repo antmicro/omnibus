@@ -1428,7 +1428,6 @@ dependencies = [
     { name = "graphviz" },
     { name = "jinja2" },
     { name = "jsonschema" },
-    { name = "pyyaml" },
     { name = "ruamel-yaml" },
     { name = "topwrap" },
 ]
@@ -1455,7 +1454,6 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pytest", marker = "extra == 'sim'" },
     { name = "pytest", marker = "extra == 'test'" },
-    { name = "pyyaml" },
     { name = "rich", marker = "extra == 'test'" },
     { name = "ruamel-yaml" },
     { name = "topwrap", git = "https://github.com/antmicro/topwrap?rev=dd557188d733a36e5f782ab682d200509cdb286d" },
