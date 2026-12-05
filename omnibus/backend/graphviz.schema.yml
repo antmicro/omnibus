@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Antmicro
+# SPDX-License-Identifier: Apache-2.0
+#
+# The graphviz backend only draws the interconnect, so it accepts the parameters
+# of every other backend and ignores them. `default` and connections allow any
+# parameter already, crossbars allow only those of the backend's extension. See
+# "Backends" in docs/toolorganization.md.
+
+$schema: https://json-schema.org/draft/2020-12/schema
+
+$defs:
+  default: {}
+  crossbar:
+    additionalProperties: true
+  connection: {}

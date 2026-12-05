@@ -174,17 +174,13 @@ class TestYaml:
         )
 
     # backend parameters are validated by the backend's schema extension, and only
-    # with that backend; others report them as unknown
+    # with that backend; graphviz, which only draws the interconnect, ignores them
     def test_default_backend_param(self):
         self._test(
             "backend_param",
             "tests/specinvalid/backend_param.yml:12:3: ERROR: in 'default.axi_max_reads', 0 is less than the minimum of 1",
         )
-        self._test(
-            "backend_param",
-            warns="WARNING: 'axi_max_reads' not in the list of known defaults",
-            backend="graphviz",
-        )
+        self._test("backend_param", backend="graphviz")
 
     def test_crossbar_backend_param(self):
         self._test(
@@ -200,17 +196,7 @@ class TestYaml:
                 "tests/specinvalid/backend_crossbar_param.yml:14:3: ERROR: in 'default.xbar_max_subordinate_transactions', 0 is less than the minimum of 1",
             ],
         )
-        # unlike in default, unknown crossbar parameters are errors
-        self._test(
-            "backend_crossbar_param",
-            [
-                "tests/specinvalid/backend_crossbar_param.yml:25:5: ERROR: in 'crossbars.main', unknown field 'xbar_latency', allowed ones are ['clock', 'ports']",
-                "tests/specinvalid/backend_crossbar_param.yml:26:5: ERROR: in 'crossbars.main', unknown field 'xbar_max_manager_transactions', allowed ones are ['clock', 'ports']",
-                "tests/specinvalid/backend_crossbar_param.yml:27:5: ERROR: in 'crossbars.main', unknown field 'xbar_max_subordinate_transactions', allowed ones are ['clock', 'ports']",
-                "tests/specinvalid/backend_crossbar_param.yml:28:5: ERROR: in 'crossbars.main', unknown field 'xbar_fall_through', allowed ones are ['clock', 'ports']",
-            ],
-            backend="graphviz",
-        )
+        self._test("backend_crossbar_param", backend="graphviz")
 
     def test_default_data_width(self):
         self._test(

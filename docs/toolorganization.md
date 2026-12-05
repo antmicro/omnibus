@@ -53,12 +53,15 @@ It declares them in three places:
 
 See `topwrap_pulpplatform` and its `topwrap_pulpplatform.schema.yml` for an example.
 
+A backend that sets `IGNORES_UNKNOWN_PARAMS` gets the parameters it doesn't parse in `default`, crossbars and connections ignored silently instead of reported, see `graphviz` and its `graphviz.schema.yml`.
+
 ### Graphviz
 Argument name: "graphviz".  
 
 This backend converts an internal representation into a graphviz graph.
 It generates a single `.gv` file and can be configured to display it in browser.
 It allows for coloring according to some parameters.
+It accepts and ignores the parameters of other backends, so a specification written for any backend can be drawn.
 
 This backend's primary purpose is debugging and visualization.
 

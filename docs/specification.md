@@ -106,7 +106,7 @@ For the allowed set of values, see the corresponding fields in other sections.
 #### Backend Specific
 ##### Pulp Platform Axi
 Accepted only with the `topwrap_pulpplatform` backend (the default), which defines them in `omnibus/backend/topwrap_pulpplatform.schema.yml`.
-Other backends report them as unknown with a warning.
+The `graphviz` backend ignores them.
 
 :::{list-table}
 * - **Field Name**
@@ -205,7 +205,7 @@ They specify whether the port is a subordinate or a manager with respect to the 
 #### Backend specific parameters
 ##### Pulp Platform Axi
 Accepted only with the `topwrap_pulpplatform` backend (the default), which defines them in `omnibus/backend/topwrap_pulpplatform.schema.yml`.
-Other backends report them as unknown fields, with an error.
+The `graphviz` backend ignores them.
 Each one is taken from the crossbar, then from [Default](#default), then the default below applies.
 
 :::{list-table}
@@ -279,7 +279,7 @@ If a port is a crossbar port, its name is "crossbar.port", e.g. `main.cpu`.
 #### Backend specific parameters
 ##### Pulp Platform Axi
 Accepted only with the `topwrap_pulpplatform` backend (the default), which defines them in `omnibus/backend/topwrap_pulpplatform.schema.yml`.
-Other backends report them as unknown, with a warning.
+The `graphviz` backend ignores them.
 
 :::{list-table}
 * - **Field Name**

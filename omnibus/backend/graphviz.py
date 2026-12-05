@@ -14,8 +14,10 @@ class Backend:
     The `generate` method can be used to set filename, set whether to display the graph, set whether to color it according to some parameter, set colorscheme, and whether to shorten the names used in the graph
     """
 
-    #: no parameters of its own, so no schema extension
-    SCHEMA_EXTENSION = None
+    #: accepts the parameters of every backend, next to this file
+    SCHEMA_EXTENSION = "graphviz.schema.yml"
+    #: draws the interconnect only, so other backends' parameters are ignored silently
+    IGNORES_UNKNOWN_PARAMS = True
 
     def __init__(self):
         self.parse_global = {}

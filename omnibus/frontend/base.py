@@ -56,7 +56,10 @@ class FrontendBase:
 
     def _add_default(self, name, val):
         if name not in self.parse_default:
-            self.warns.append(f"WARNING: '{name}' not in the list of known defaults")
+            if not getattr(self, "IGNORES_UNKNOWN_PARAMS", False):
+                self.warns.append(
+                    f"WARNING: '{name}' not in the list of known defaults"
+                )
             return
         errcount = len(self.errors)
         val = self.parse_default[name](name, val, "'default'")
@@ -100,9 +103,10 @@ class FrontendBase:
         nparams = {}
         for name, val in params.items():
             if name not in self.parse_connections:
-                self.warns.append(
-                    f"WARNING: while connecting '{port1name}' to '{port2name}', unknown parameter '{name}'"
-                )
+                if not getattr(self, "IGNORES_UNKNOWN_PARAMS", False):
+                    self.warns.append(
+                        f"WARNING: while connecting '{port1name}' to '{port2name}', unknown parameter '{name}'"
+                    )
                 continue
 
             errcount = len(self.errors)
@@ -236,8 +240,9 @@ class FrontendBase:
                 )
 
         # all used ones are removed by this point, anything left is an error
-        for attrname in attrs:
-            self.errors.append(f"ERROR: {where} parameter '{attrname}' undefined")
+        if not getattr(self, "IGNORES_UNKNOWN_PARAMS", False):
+            for attrname in attrs:
+                self.errors.append(f"ERROR: {where} parameter '{attrname}' undefined")
 
         if len(self.errors) > errcount:
             return
