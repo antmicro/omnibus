@@ -5,6 +5,7 @@ import random
 import shutil
 import sys
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
@@ -30,6 +31,12 @@ def pytest_addoption(parser):
         type=Path,
         default=SIM_ROOT / ".build",
         help="where generated RTL and simulator builds are kept",
+    )
+    parser.addoption(
+        "--extra",
+        type=Path,
+        default=None,
+        help="path to optional extra filelist",
     )
 
 

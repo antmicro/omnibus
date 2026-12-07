@@ -9,12 +9,14 @@ cached per spec.
 """
 
 import hashlib
+import importlib
 import re
 import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 import topwrap
 from cocotb_tools.runner import get_runner
@@ -25,6 +27,7 @@ from . import REPO_ROOT, SIM_ROOT, refmodel
 
 DEFAULT_WORK_DIR = SIM_ROOT / ".build"
 PULP_FILELIST = REPO_ROOT / "tests" / "verilator" / "pulp_platform_filelist.f"
+POSTGEN = REPO_ROOT / "tests" / "sim" / "postgen"
 
 VERILATOR_ARGS = [
     "-Wno-fatal",
@@ -72,7 +75,7 @@ def _tree_digest(digest, root: Path, patterns: tuple[str, ...]) -> None:
             digest.update(path.read_bytes())
 
 
-def _cache_key(spec: Path) -> str:
+def _cache_key(spec: Path, extra: list[Path]) -> str:
     """Everything a build depends on: the spec, the generators and this harness."""
     digest = hashlib.sha256(spec.read_bytes())
     _tree_digest(digest, Path(topwrap.__file__).parent, ("*.py", "*.yaml", "*.j2"))
@@ -81,6 +84,11 @@ def _cache_key(spec: Path) -> str:
     )
     digest.update(Path(__file__).read_bytes())
     digest.update(PULP_FILELIST.read_bytes())
+    for p in extra:
+        digest.update(p.read_bytes())
+    if POSTGEN.is_dir():
+        for script in sorted(POSTGEN.glob("*.py")):
+            digest.update(script.read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -100,10 +108,17 @@ def _run(cmd: list[str], cwd: Path, log):
     subprocess.run(cmd, cwd=cwd, check=True, stdout=log, stderr=subprocess.STDOUT)
 
 
-def build(spec: Path, work_dir: Path = DEFAULT_WORK_DIR, waves: bool = False) -> Build:
+def build(spec: Path, work_dir: Path = DEFAULT_WORK_DIR, waves: bool = False, extra: Optional[Path] = None) -> Build:
     spec = spec.resolve()
     model = refmodel.load(spec)
-    out = work_dir / f"{spec.stem}-{_cache_key(spec)}{'-waves' if waves else ''}"
+
+    # need to be known before hashing
+    if extra:
+        extra_sources, extra_includes, _ = _filelist(extra, extra.parent)
+    else:
+        extra_sources, extra_includes, _ = ([], [], [])
+
+    out = work_dir / f"{spec.stem}-{_cache_key(spec, extra_sources)}{'-waves' if waves else ''}"
     sim_build = out / "sim_build"
     done = out / "built"
     if done.exists():
@@ -132,12 +147,20 @@ def build(spec: Path, work_dir: Path = DEFAULT_WORK_DIR, waves: bool = False) ->
             log,
         )
 
+    # alter source tree with user defined modifications
+    if POSTGEN.is_dir():
+        for script in sorted(POSTGEN.glob("*.py")):
+            s = importlib.util.spec_from_file_location(script.stem, script)
+            mod = importlib.util.module_from_spec(s)
+            s.loader.exec_module(mod)
+            mod.run(out, spec, model)
+
     # pulp sources from the omnibus/third_party submodules, relative to the repo root
     pulp_sources, pulp_includes, pulp_options = _filelist(PULP_FILELIST, REPO_ROOT)
     generated, _, _ = _filelist(out / "out" / f"{model.name}.f", out / "out")
     get_runner("verilator").build(
-        sources=[*pulp_sources, *generated, out / "build" / "src" / f"{model.name}.sv"],
-        includes=pulp_includes,
+        sources=[*pulp_sources, *generated, out / "build" / "src" / f"{model.name}.sv", *extra_sources],
+        includes=[*pulp_includes, *extra_includes],
         build_args=[
             *VERILATOR_ARGS,
             *pulp_options,

@@ -59,11 +59,12 @@ def builds(request):
     cache = {}
     work_dir = request.config.getoption("--sim-work-dir")
     waves = request.config.getoption("--sim-waves")
+    extra = request.config.getoption("--extra")
 
     def get(spec: Path) -> generate.Build:
         if spec not in cache:
             try:
-                cache[spec] = generate.build(spec, work_dir, waves=waves)
+                cache[spec] = generate.build(spec, work_dir, waves=waves, extra=extra)
             except Exception as e:  # noqa: BLE001 -- reported once per spec, see test_build
                 cache[spec] = e
         if isinstance(cache[spec], Exception):
@@ -107,6 +108,7 @@ def test_tier(spec, tier, builds, request):
         extra_env={"TOPWRAP_SIM_SPEC": str(build.spec)},
         waves=request.config.getoption("--sim-waves"),
         log_file=log,
+        plusargs=[f"+{tier}"]
     )
     total, failed = get_results(results)
     assert failed == 0, f"{failed} of {total} cocotb tests failed, see {log}"
