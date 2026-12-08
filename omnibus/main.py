@@ -169,6 +169,9 @@ def main():
                 "-I",
                 "-e",
                 "overwrite",
+                # the pulp sources the generated files include are not given to topwrap
+                "--frontend-approach",
+                "best-effort",
             ],
             [
                 "topwrap",
