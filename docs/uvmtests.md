@@ -9,7 +9,7 @@ It tests the same things as the cocotb tests in `tests/sim/bridges` (see [simula
 
 ## Requirements
 
-- Verilator newer than v5.052, with `--binary` and `--timing`: v5.052 deadlocks in the outstanding write path of the AXI4 AVIP ([issue 7](../tests/uvm/verilator_issues.md)), so it has to be a commit of master until a release has the fix.
+- Verilator newer than v5.052, with `--binary` and `--timing`: v5.052 deadlocks in the outstanding write path of the AXI4 AVIP, so it has to be a commit of master until a release has the fix.
 - The UVM library for Verilator, `uvm-2017-1.0-vlt` branch of [chipsalliance/uvm-verilator](https://github.com/chipsalliance/uvm-verilator).
 - Forks of the two AVIPs, with the changes listed in [The AVIP forks](#the-avip-forks).
 
@@ -43,7 +43,6 @@ tests/uvm/
 |   |-- bridge_scoreboard.svh model of the conversion and the checks
 |   |-- bridge_env.svh        the two VIP agents and the scoreboard
 |   `-- bridge_tests.svh      sequences and tests
-`-- verilator_issues.md       Verilator bugs found building this
 ```
 
 ## How a test works
@@ -98,8 +97,8 @@ Neither AVIP builds on Verilator as it is, and neither one can verify a pipeline
 The changes are on the `verilator-support` branches, and they keep the AVIPs working on other simulators:
 
 **AXI4 AVIP**
-- `bind` of the assertion modules in the agent BFMs is under ``ifndef VERILATOR`` (Verilator issue 2 in [verilator_issues.md](../tests/uvm/verilator_issues.md)); the build leaves the assertion modules out.
-- `REQ` and `RSP` are replaced by the transaction types in the driver proxies and the base sequences (issue 3).
+- `bind` of the assertion modules in the agent BFMs is under ``ifndef VERILATOR``; the build leaves the assertion modules out.
+- `REQ` and `RSP` are replaced by the transaction types in the driver proxies and the base sequences.
 - `uvm_test_done` does not exist in 1800.2 UVM, the drain time is set with `phase.get_objection()` in `run_phase`.
 - The data width and the address width can be set with the macros `AXI4_DATA_WIDTH` and `AXI4_ADDRESS_WIDTH` (default 512 and 32, as before).
 - The sequence item converter dropped words that were zero and reversed the order of the beats when it turned what a BFM sampled into a transaction, and did not copy RLAST; it keeps every beat in order now.
@@ -109,5 +108,5 @@ The changes are on the `verilator-support` branches, and they keep the AVIPs wor
 - `bind`, `uvm_test_done`, and the data and address width macros (`AHB_DATA_WIDTH`, `AHB_ADDR_WIDTH`), as above.
 - `AhbSlaveDriverBFM` is rewritten as a pipelined subordinate: it queues every accepted address phase and answers it in its data phase, with the wait states, the read data and the ERROR response the sequence item says, or ERROR outside of `[minimumAddress, maximumAddress]`. The original served a whole burst in one loop, with no data phase of its own, and drove HRESP high during wait states.
 - `AhbSlaveMonitorBFM` is rewritten to follow the pipeline: it returns one item per transfer once its data phase has ended (and one for every BUSY), with the data of the last cycle of the phase, HRESP and the number of wait states.
-- Both keep their queues in a new class, `AhbTransferFifo` (Verilator issue 5).
+- Both keep their queues in a new class, `AhbTransferFifo`.
 - The converter that turns a monitor sample into a transaction copied elements into empty queues, which lost the data; it fills them now.
