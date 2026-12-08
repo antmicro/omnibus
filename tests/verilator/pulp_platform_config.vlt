@@ -7,7 +7,6 @@ lint_off -rule UNUSEDPARAM  -file "*omnibus/third_party/axi/src/*"
 lint_off -rule UNUSEDSIGNAL -file "*omnibus/third_party/axi/src/*" 
 lint_off -rule UNUSEDPARAM  -file "*omnibus/third_party/common_cells/src/*" 
 lint_off -rule UNUSEDSIGNAL -file "*omnibus/third_party/common_cells/src/*" 
-lint_off -rule UNUSEDPARAM  -file "*beh_lib.sv*" 
 
 //cannot change anyway
 lint_off -rule CASEINCOMPLETE -file "*omnibus/third_party/axi/src/*"
@@ -18,11 +17,6 @@ lint_off -rule GENUNNAMED -file "*omnibus/third_party/*"
 //cannot change anyway
 lint_off -rule PINCONNECTEMPTY -file "*omnibus/third_party/axi/src/*"
 lint_off -rule PINCONNECTEMPTY -file "*omnibus/third_party/common_cells/src/*" 
-
-//might be broken but it is part of VeeR and is hard to verify
-lint_off -rule UNUSEDPARAM  -file "*axi_pr_axi_ahb.sv*" 
-lint_off -rule UNUSEDSIGNAL -file "*axi_pr_axi_ahb.sv*" 
-lint_off -rule UNUSEDSIGNAL -file "*beh_lib.sv*" 
 
 //user warning about deprecated package, irrelevant
 //for whatever reason, this does not work
