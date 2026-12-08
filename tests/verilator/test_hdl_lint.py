@@ -76,10 +76,10 @@ def test_lint(tmp_path, module, sv, params):
             "verilator",
             "--lint-only",
             "-Wall",
-            "-Wno-fatal",
             # pulp flops reset asynchronously, their assertions use the reset synchronously
             "-Wno-SYNCASYNCNET",
             "+define+COMMON_CELLS_NO_DEPRECATED_WARNINGS",
+            str(Path(__file__).parent / "pulp_platform_config.vlt"),
             f"+incdir+{PULP}/axi/include",
             f"+incdir+{PULP}/common_cells/include",
             f"{PULP}/axi/src/axi_pkg.sv",
