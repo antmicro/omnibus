@@ -111,19 +111,17 @@ topwrap generate --verilog --fusesoc design.yaml
 ```
 
 ## Compilation with Verilator
-To fully use this file, clone its dependencies (these and only these dependencies are needed, regardless of interconnect complexity).  
+The interconnect depends on [axi](https://github.com/pulp-platform/axi), [common_cells](https://github.com/pulp-platform/common_cells) and [tech_cells_generic](https://github.com/pulp-platform/tech_cells_generic) (these and only these dependencies are needed, regardless of interconnect complexity), which are submodules in `omnibus/third_party/`:
 ```
-git clone https://github.com/pulp-platform/axi
-git clone https://github.com/pulp-platform/common_cells
-git clone https://github.com/pulp-platform/tech_cells_generic
+git submodule update --init
 ```
-And then verify the output with `verilator`:
+`tests/verilator/` holds a filelist of their sources and the waivers of their warnings.
+Verify the output with `verilator` from the repository root:
 ```
 verilator --lint-only -Wall \
-    -Iaxi/include/ -Icommon_cells/include/ \
-    out/verilator/general_config.vlt \
-    out/verilator/pulp_platform_config.vlt \
-    -f out/verilator/pulp_platform_filelist.vc \
-    out/src/*sv build/src/*sv  \
+    tests/verilator/general_config.vlt \
+    tests/verilator/pulp_platform_config.vlt \
+    -f tests/verilator/pulp_platform_filelist.f \
+    -F out/simple.f build/src/simple.sv \
     --top-module simple
 ```
