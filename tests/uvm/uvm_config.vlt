@@ -1,0 +1,9 @@
+// Copyright (c) 2026 Antmicro
+// SPDX-License-Identifier: Apache-2.0
+
+`verilator_config
+//UVM names some symbols after C++ words, Verilator renames them
+lint_off -rule SYMRSVDWORD -file "*/base/uvm_*.svh"
+
+//the AVIPs describe their covergroups with option.comment, which Verilator does not support
+lint_off -rule COVERIGN -file "*" -contents "*" -match "*unsupported coverage option: 'comment'*"

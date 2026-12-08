@@ -27,10 +27,10 @@ from . import REPO_ROOT, SIM_ROOT, refmodel
 
 DEFAULT_WORK_DIR = SIM_ROOT / ".build"
 PULP_FILELIST = REPO_ROOT / "tests" / "verilator" / "pulp_platform_filelist.f"
+VLT_CONFIGS = sorted((REPO_ROOT / "tests" / "verilator").glob("*.vlt"))
 POSTGEN = REPO_ROOT / "tests" / "sim" / "postgen"
 
 VERILATOR_ARGS = [
-    "-Wno-fatal",
     "-Wno-lint",
     "-Wno-style",
     # Verilator is 2-state: randomize what would be X, so undriven data shows up
@@ -84,6 +84,8 @@ def _cache_key(spec: Path, extra: list[Path]) -> str:
     )
     digest.update(Path(__file__).read_bytes())
     digest.update(PULP_FILELIST.read_bytes())
+    for vlt in VLT_CONFIGS:
+        digest.update(vlt.read_bytes())
     for p in extra:
         digest.update(p.read_bytes())
     if POSTGEN.is_dir():
@@ -163,6 +165,7 @@ def build(spec: Path, work_dir: Path = DEFAULT_WORK_DIR, waves: bool = False, ex
         includes=[*pulp_includes, *extra_includes],
         build_args=[
             *VERILATOR_ARGS,
+            *map(str, VLT_CONFIGS),
             *pulp_options,
             *(["--trace-fst"] if waves else []),
         ],

@@ -28,12 +28,13 @@ lint_off -rule UNUSEDSIGNAL -file "*beh_lib.sv*"
 //silenced with +define+COMMON_CELLS_NO_DEPRECATED_WARNINGS in pulp_platform_filelist.f instead
 lint_off -rule USERWARN -file "*common_cells/src/deprecated/cf_math_pkg.sv*" -contents "*" -match "*deprecated*"
 
-//likely only simulation problem
-//requires further care to be sure though
+//false loops: Verilator sees the req/resp structs as whole variables, so a ready that depends
+//on a valid of the same port looks circular; it only costs simulation speed
 lint_off -rule UNOPTFLAT -file "*common_cells/*"
 lint_off -rule UNOPTFLAT -file "*axi/*"
-//taken from VeeR
-lint_off -rule UNOPTFLAT -file "*axi_pr_axi_ahb.sv*"
+
+//cocotb builds with --public-flat-rw, public variables cannot be split
+lint_off -rule SPLITVAR -file "*common_cells/*" -contents "*" -match "*because it is public*"
 
 //constant provided by pulp platform
 lint_off -rule WIDTHEXPAND -file "omnibus/third_party/axi/src/axi_multicut.sv*" -contents "*" -match "*NoCuts*"

@@ -23,3 +23,7 @@ lint_off -rule IMPORTSTAR
 
 //some signals are not used by the bridge
 lint_off -rule UNUSEDSIGNAL -file "out/src/axi_prconv_axi_ahb.sv"
+
+//false loops through the crossbar's req/resp structs, see pulp_platform_config.vlt
+lint_off -rule UNOPTFLAT -file "*out/src/axi_crossbar_*.sv"
+lint_off -rule UNOPTFLAT -file "*out/src/axi_prconv_*.sv"

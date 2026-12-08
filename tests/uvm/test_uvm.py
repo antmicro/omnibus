@@ -61,6 +61,7 @@ def digest(*roots) -> str:
                 ".c",
                 ".h",
                 ".py",
+                ".vlt",
             }:
                 h.update(str(path.name).encode())
                 h.update(path.read_bytes())
@@ -87,6 +88,7 @@ def simulators(request):
                 UVM_DIR / "hdl",
                 UVM_DIR / "hvl",
                 UVM_DIR / "uvm_build.py",
+                UVM_DIR / "uvm_config.vlt",
                 *(d / "src" for d in deps.values()),
             )
             out = work_dir / f"w{width}_d{depth}{'_waves' if waves else ''}-{key}"

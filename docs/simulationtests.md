@@ -156,8 +156,8 @@ The Verilator build compiles:
 
 Other options:
 - The `+incdir+` and `+define+` lines of the pulp filelist, including `COMMON_CELLS_NO_DEPRECATED_WARNINGS`, which silences a deprecation `$warning` in `common_cells`.
-- `-Wno-fatal -Wno-lint -Wno-style`: warnings don't fail the build.
-  Linting is the job of `tests/generate.sh`.
+- `-Wno-lint -Wno-style`: linting is the job of `tests/generate.sh`.
+  Any other warning fails the build; the ones that are known to be harmless are waived in `tests/verilator/*.vlt`.
 - `--x-assign unique --x-initial unique`: Verilator has no X state.
   These randomize what would be X, so an undriven signal shows up as a wrong value instead of a quiet 0.
 - A 1 ns / 1 ps timescale.
@@ -170,7 +170,7 @@ The directory name carries a hash (`_cache_key()`) of:
 - the specification;
 - the installed `topwrap` package (`*.py`, `*.yaml`, `*.j2`);
 - the `omnibus` package (`*.py`, `*.sv`, `*.yml`, including the `.sv` files of the pulp submodules);
-- `harness/generate.py` and the pulp filelist.
+- `harness/generate.py`, the pulp filelist and `tests/verilator/*.vlt`.
 
 A directory is reused only if its `built` marker exists, so an interrupted build starts over.
 Starting a new build of a specification deletes its older builds.

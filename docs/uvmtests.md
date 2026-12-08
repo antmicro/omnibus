@@ -32,6 +32,7 @@ The configurations are the data width and the bridge's `FifoDepth`, `CONFIGS` in
 ```
 tests/uvm/
 |-- uvm_build.py              Verilator build: sources, defines, flags
+|-- uvm_config.vlt            waivers of the warnings of UVM and the AVIPs
 |-- test_uvm.py               pytest: builds, runs every UVM test, reads its UVM report
 |-- conftest.py               --uvm-work-dir, --uvm-waves
 |-- hdl/
